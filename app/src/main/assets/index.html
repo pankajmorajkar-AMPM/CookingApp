@@ -7,243 +7,871 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Mukta:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: warm, cheerful Marathi kitchen teacher — playful but tidy
-   IDEA: a spice-box (मसाल्याचा डबा) journey; each level is a step up the kitchen ladder
-   PICTURE: steaming kadhai with a live progress ring around it
+/* VOICE: warm, cheerful Marathi kitchen teacher — playful but precise
+   IDEA: a spice-box journey up the kitchen ladder, with a real cook's companion (timers, lists, cook mode)
+   PICTURE: steaming kadhai inside the live progress ring
    COLOUR and TYPE: turmeric yellow field, chilli red accent, curry-leaf green; Baloo 2 + Mukta (Devanagari)
-   LAYOUT: one phone-first column, hero band, level path cards, focused lesson/quiz screens */
+   LAYOUT: phone-first single column, sticky top bar, bottom tab bar, focused lesson / cook / quiz screens */
+@font-face{font-family:MuktaL;src:url(fonts/Mukta-Regular.ttf);font-weight:400}
+@font-face{font-family:MuktaL;src:url(fonts/Mukta-SemiBold.ttf);font-weight:600}
+@font-face{font-family:MuktaL;src:url(fonts/Mukta-Bold.ttf);font-weight:700}
+@font-face{font-family:BalooL;src:url(fonts/Baloo2.ttf);font-weight:400 800}
 :root{color-scheme:light dark;
---bg:light-dark(#fffdf7,#17110b);--card:light-dark(#ffffff,#231a11);--ink:light-dark(#2a1606,#fbefdc);
---mute:light-dark(#7a5a3c,#c9ae8d);--line:light-dark(#f0e2c8,#3a2c1d);
---hal:#f6b400;--halD:light-dark(#fbd24c,#7a5600);--mirchi:#d6331f;--leaf:#2f8f3a}
+--bg:light-dark(#fffdf7,#17110b);--card:light-dark(#ffffff,#241a11);--ink:light-dark(#2a1606,#fbefdc);
+--mute:light-dark(#7a5a3c,#c9ae8d);--line:light-dark(#f0e2c8,#3d2e1f);
+--hal:#f6b400;--mirchi:#d6331f;--leaf:#2f8f3a;--c:#d6331f;
+--hf:BalooL,"Baloo 2",MuktaL,Mukta,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Mukta,"Noto Sans Devanagari",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Baloo 2",Mukta,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
-button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
-button:focus-visible{outline:3px solid var(--mirchi);outline-offset:3px}
-.wrap{max-width:760px;margin:0 auto;padding:0 16px 48px}
-.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--hal);color:#2a1606}
-.top b{font-family:"Baloo 2";font-size:20px;flex:1}
-.ib{min-width:44px;height:44px;border-radius:12px;background:#ffffff66;font-size:20px;display:grid;place-items:center;padding:0 10px}
-.hero{background:var(--hal);color:#2a1606;padding:8px 16px 36px;border-radius:0 0 32px 32px}
-.hero .in{max-width:760px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:16px;align-items:center}
-.hero h1{font-size:clamp(32px,7vw,46px)}
-.hero p{margin:8px 0 14px;font-size:17px}
-.badge{display:inline-flex;align-items:center;gap:8px;background:#2a1606;color:#ffe9a8;border-radius:99px;padding:8px 16px;font-weight:700}
-.ringbox{position:relative;width:190px;height:190px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{font-size:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.06rem/1.6 MuktaL,Mukta,"Noto Sans Devanagari",system-ui,sans-serif;overflow-x:clip;padding-bottom:5.5rem}
+h1,h2,h3{font-family:var(--hf);line-height:1.12;margin:0;text-wrap:balance}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--mirchi);outline-offset:3px}
+input[type=text],input[type=search],input[type=time],textarea{font-size:1rem;width:100%;padding:.75rem .9rem;border-radius:.9rem;border:2px solid var(--line);background:var(--card)}
+.wrap{max-width:760px;margin:0 auto;padding:0 1rem 2rem}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:.5rem;padding:.55rem .8rem;background:var(--hal);color:#2a1606;box-shadow:0 2px 10px -6px #0006}
+.top b{font-family:var(--hf);font-size:1.15rem;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{min-width:2.75rem;height:2.75rem;border-radius:.8rem;background:#ffffff70;font-size:1.2rem;display:grid;place-items:center;padding:0 .55rem;font-weight:700}
+.chip{display:inline-flex;align-items:center;gap:.25rem;height:2.2rem;padding:0 .6rem;border-radius:99px;background:#ffffff80;font-weight:700;font-size:.92rem;white-space:nowrap}
+.bump{animation:bump .5s}@keyframes bump{40%{transform:scale(1.3)}}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--card);border-top:2px solid var(--line);padding:.3rem .3rem calc(.3rem + env(safe-area-inset-bottom))}
+.nav button{display:grid;justify-items:center;gap:0;padding:.35rem 0;border-radius:.8rem;font-size:.75rem;font-weight:600;color:var(--mute);min-height:3.3rem}
+.nav button span{font-size:1.35rem;line-height:1.2;transition:transform .2s}
+.nav button.on{color:var(--mirchi);background:color-mix(in srgb,var(--hal) 18%,transparent)}
+.nav button.on span{transform:translateY(-2px) scale(1.15)}
+.hero{position:relative;overflow:hidden;background:var(--hal);color:#2a1606;padding:.6rem 1rem 2.2rem;border-radius:0 0 2rem 2rem}
+.hero .in{position:relative;max-width:760px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 11.5rem;gap:1rem;align-items:center}
+.hero h1{font-size:clamp(1.8rem,7vw,2.7rem)}
+.hero p{margin:.4rem 0 .8rem}
+.fl{position:absolute;font-size:1.6rem;opacity:.35;animation:float 7s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-14px) rotate(12deg)}}
+.badge{display:inline-flex;align-items:center;gap:.4rem;background:#2a1606;color:#ffe9a8;border-radius:99px;padding:.45rem .95rem;font-weight:700}
+.ringbox{position:relative;width:11.5rem;height:11.5rem}
 .ringbox svg{width:100%;height:100%}
-.pct{position:absolute;inset:auto 0 18px;text-align:center;font:800 26px "Baloo 2"}
-.steam{animation:rise 2.6s ease-in-out infinite;opacity:.0}
+.pct{position:absolute;inset:auto 0 1rem;text-align:center;font:800 1.6rem var(--hf)}
+.steam{animation:rise 2.6s ease-in-out infinite;opacity:0}
 .steam:nth-of-type(2){animation-delay:.8s}.steam:nth-of-type(3){animation-delay:1.6s}
 @keyframes rise{0%{transform:translateY(8px);opacity:0}40%{opacity:.8}100%{transform:translateY(-22px);opacity:0}}
-.pot{animation:wob 3s ease-in-out infinite;transform-origin:95px 120px}
-@keyframes wob{50%{transform:rotate(-2deg)}}
-.sec{margin:28px 0 12px;font-size:24px}
-.path{display:grid;gap:14px}
-.lv{position:relative;display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;text-align:left;width:100%;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px 16px;transition:transform .2s,box-shadow .2s}
+.pot{animation:wob 3s ease-in-out infinite;transform-origin:95px 120px}@keyframes wob{50%{transform:rotate(-2deg)}}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;margin-top:-1.3rem;position:relative}
+.stat{background:var(--card);border:2px solid var(--line);border-radius:1.1rem;padding:.6rem;text-align:center;box-shadow:0 8px 20px -14px #0007}
+.stat b{display:block;font:800 1.45rem var(--hf)}.stat small{color:var(--mute);font-size:.82rem}
+.sec{margin:1.6rem 0 .7rem;font-size:1.4rem}
+.path{display:grid;gap:.85rem}
+.lv{display:grid;grid-template-columns:4rem minmax(0,1fr) auto;gap:.85rem;align-items:center;text-align:left;width:100%;background:var(--card);border:2px solid var(--line);border-radius:1.25rem;padding:.85rem 1rem;transition:transform .2s,box-shadow .2s;animation:up .45s both}
 .lv:not([disabled]):hover{transform:translateY(-3px);box-shadow:0 10px 24px -12px var(--c)}
 .lv[disabled]{opacity:.55;cursor:not-allowed}
-.lv .em{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font-size:34px;background:color-mix(in srgb,var(--c) 18%,transparent)}
-.lv h3{font-size:21px}.lv small{color:var(--mute);display:block;font-size:14px}
-.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:8px}
-.bar i{display:block;height:100%;background:var(--c,var(--leaf));border-radius:99px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
-.st{font-weight:700;font-size:15px;white-space:nowrap;color:var(--c)}
-.lhead{border-radius:24px;padding:22px 18px;margin-top:16px;color:#fff;background:var(--c);display:flex;gap:14px;align-items:center}
-.lhead .big{font-size:52px;line-height:1}.lhead h2{font-size:30px}.lhead p{margin:4px 0 0;opacity:.92}
-.list{display:grid;gap:10px;margin-top:16px}
-.ls{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px;min-height:60px}
-.ls .e{font-size:28px}.ls span{flex:1;font-weight:600}
-.ok{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);font-size:15px}
+.lv .em{width:4rem;height:4rem;border-radius:1.1rem;display:grid;place-items:center;font-size:2.1rem;background:color-mix(in srgb,var(--c) 18%,transparent)}
+.lv h3{font-size:1.3rem}.lv small{color:var(--mute);display:block;font-size:.85rem}
+.bar{height:.6rem;border-radius:99px;background:var(--line);overflow:hidden;margin-top:.45rem}
+.bar i{display:block;height:100%;background:var(--c);border-radius:99px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.st{font-weight:700;font-size:.9rem;white-space:nowrap;color:var(--c)}
+.lhead{border-radius:1.5rem;padding:1.3rem 1.1rem;margin-top:1rem;color:#fff;background:var(--c);display:flex;gap:.9rem;align-items:center}
+.lhead .big{font-size:3.2rem;line-height:1;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}.lhead h2{font-size:1.9rem}.lhead p{margin:.2rem 0 0;opacity:.92}
+.list{display:grid;gap:.6rem;margin-top:.8rem}
+.ls{display:flex;align-items:center;gap:.75rem;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:1rem;padding:.7rem .85rem;min-height:3.75rem;animation:up .4s both}
+.ls .e{font-size:1.75rem}.ls span.t{flex:1;font-weight:600}.ls small{display:block;color:var(--mute);font-weight:400;font-size:.8rem}
+.ok{width:1.9rem;height:1.9rem;flex:none;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);font-size:.9rem}
 .ok.y{background:var(--leaf);border-color:var(--leaf);color:#fff}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:10px 22px;border-radius:14px;font-weight:700;font-size:17px;background:var(--mirchi);color:#fff;box-shadow:0 4px 0 #8f1f12;transition:transform .1s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:3.1rem;padding:.6rem 1.2rem;border-radius:.9rem;font-weight:700;font-size:1.02rem;background:var(--mirchi);color:#fff;box-shadow:0 4px 0 #8f1f12;transition:transform .1s;text-decoration:none;text-align:center}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #8f1f12}
 .btn.alt{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:none}
-.btn.full{width:100%;margin-top:16px}
-.lesson .em{font-size:72px;text-align:center;margin-top:18px;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+.btn.gr{background:var(--leaf);box-shadow:0 4px 0 #1b5a22}
+.btn.sm{min-height:2.75rem;padding:.4rem .8rem;font-size:.92rem}
+.btn.full{width:100%;margin-top:1rem}
+.irow{display:flex;gap:.5rem;align-items:center}.irow .btn{flex:none}
+.row{display:flex;gap:.6rem;margin-top:1rem;flex-wrap:wrap}.row>.btn{flex:1 1 9rem}
+.lesson .em{font-size:4.5rem;text-align:center;margin-top:.8rem;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop{from{transform:scale(.3);opacity:0}}
-.lesson h2{font-size:32px;text-align:center}
-.lesson .intro{text-align:center;color:var(--mute);margin:6px 0 18px}
-.steps{list-style:none;padding:0;margin:0;display:grid;gap:10px;counter-reset:s}
-.steps li{counter-increment:s;display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px;animation:up .45s both}
-.steps li::before{content:counter(s);width:36px;height:36px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font:800 18px "Baloo 2"}
+.lesson h2{font-size:2rem;text-align:center}
+.intro{text-align:center;color:var(--mute);margin:.3rem 0 1rem}
+.crumb{margin:.8rem 0 0;color:var(--mute);font-weight:600;display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+.crumb button{min-height:2.75rem;color:var(--c);font-weight:700}
+.tools{display:flex;justify-content:center;gap:.5rem;flex-wrap:wrap}
+.meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin:.4rem 0 1rem}
+.meta div{background:var(--card);border:2px solid var(--line);border-radius:1rem;padding:.55rem;text-align:center;font-size:.85rem;color:var(--mute)}
+.meta b{display:block;color:var(--ink);font-size:.95rem}
+.sv{display:flex;align-items:center;justify-content:center;gap:.3rem}
+.sv button{width:2.75rem;height:2.75rem;border-radius:50%;background:var(--c);color:#fff;font:800 1.3rem var(--hf)}
+.sv b{font-size:1.4rem!important;min-width:2rem}
+.box{background:var(--card);border:2px solid var(--line);border-radius:1.2rem;padding:.9rem 1rem;margin-top:1rem}
+.box h3{font-size:1.2rem;margin-bottom:.5rem}
+.ing{display:flex;align-items:center;gap:.7rem;width:100%;text-align:left;padding:.55rem .2rem;border-bottom:1px dashed var(--line);min-height:2.75rem}
+.ing:last-child{border:0}
+.ing .ck{width:1.5rem;height:1.5rem;flex:none;border-radius:.45rem;border:2px solid var(--c);display:grid;place-items:center;font-size:.8rem;color:#fff;transition:background .2s}
+.ing.y .ck{background:var(--c)}.ing.y .n{text-decoration:line-through;opacity:.55}
+.ing .n{flex:1}.ing .q{font-weight:700;white-space:nowrap;color:var(--c)}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:.6rem;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:2.25rem minmax(0,1fr);gap:.75rem;background:var(--card);border:2px solid var(--line);border-radius:1rem;padding:.75rem .85rem;animation:up .45s both}
+.steps li::before{content:counter(s);width:2.25rem;height:2.25rem;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font:800 1.1rem var(--hf)}
+.cue{display:block;margin-top:.3rem;font-size:.9rem;color:var(--leaf);font-weight:600}
+.tbtn{margin-top:.4rem;display:inline-flex;align-items:center;gap:.3rem;min-height:2.5rem;padding:.2rem .75rem;border-radius:99px;border:2px solid var(--c);color:var(--c);font-weight:700;font-size:.9rem}
 @keyframes up{from{transform:translateY(14px);opacity:0}}
-.tip{margin-top:16px;border-radius:16px;padding:14px 16px;background:color-mix(in srgb,var(--hal) 22%,var(--card));border:2px dashed var(--hal)}
-.row{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}.row .btn{flex:1 1 140px}
-.qmeta{display:flex;justify-content:space-between;margin-top:18px;color:var(--mute);font-weight:600}
-.qcard{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:20px 16px;margin-top:10px;animation:up .4s both}
-.qcard h3{font-size:23px;margin-bottom:14px}
-.opt{display:flex;gap:10px;align-items:center;width:100%;text-align:left;min-height:54px;padding:10px 14px;margin-top:10px;border-radius:14px;border:2px solid var(--line);background:var(--bg);font-weight:600;transition:transform .15s}
+.tip{margin-top:1rem;border-radius:1rem;padding:.85rem 1rem;background:color-mix(in srgb,var(--hal) 22%,var(--card));border:2px dashed var(--hal)}
+.warn{margin-top:1rem;border-radius:1rem;padding:.85rem 1rem;background:color-mix(in srgb,var(--mirchi) 10%,var(--card));border:2px solid color-mix(in srgb,var(--mirchi) 45%,transparent)}
+.warn ul{margin:.3rem 0 0;padding-left:1.2rem}
+.cook{min-height:calc(100vh - 9rem);display:flex;flex-direction:column}
+.cook .big{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:1rem .3rem}
+.cook .big p{font-size:1.5rem;line-height:1.45;margin:.4rem 0;font-weight:600;animation:up .35s both}
+.cook .n{font:800 4rem var(--hf);color:var(--c);line-height:1;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.cook .cue{font-size:1.1rem;margin-top:.6rem}
+.qmeta{display:flex;justify-content:space-between;margin-top:1rem;color:var(--mute);font-weight:600}
+.qcard{background:var(--card);border:2px solid var(--line);border-radius:1.4rem;padding:1.2rem 1rem;margin-top:.6rem;animation:up .4s both}
+.qcard h3{font-size:1.4rem;margin-bottom:.8rem}
+.opt{display:flex;gap:.6rem;align-items:center;width:100%;text-align:left;min-height:3.4rem;padding:.6rem .85rem;margin-top:.6rem;border-radius:.9rem;border:2px solid var(--line);background:var(--bg);font-weight:600;transition:transform .15s}
 .opt:not([disabled]):hover{transform:translateX(4px);border-color:var(--c)}
-.opt .k{width:30px;height:30px;flex:none;border-radius:8px;display:grid;place-items:center;background:var(--line);font-size:14px}
+.opt .k{width:1.9rem;height:1.9rem;flex:none;border-radius:.5rem;display:grid;place-items:center;background:var(--line);font-size:.9rem}
 .opt.right{background:color-mix(in srgb,var(--leaf) 20%,var(--card));border-color:var(--leaf)}
 .opt.wrong{background:color-mix(in srgb,var(--mirchi) 16%,var(--card));border-color:var(--mirchi);animation:shake .4s}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-.fb{margin-top:14px;font-weight:700;font-size:18px}
-.result{text-align:center;margin-top:24px}
-.result .big{font-size:84px;animation:pop .7s cubic-bezier(.2,1.6,.4,1)}
-.result h2{font-size:34px}.score{font:800 56px "Baloo 2";color:var(--c)}
-.conf{position:fixed;top:-40px;font-size:28px;pointer-events:none;z-index:9;animation:fall linear forwards}
+.fb{margin-top:.9rem;font-weight:700;font-size:1.1rem}.fb small{display:block;font-weight:400;color:var(--mute);font-size:.95rem;margin-top:.2rem}
+.result{text-align:center;margin-top:1.4rem}
+.result .big{font-size:5rem;animation:pop .7s cubic-bezier(.2,1.6,.4,1)}
+.result h2{font-size:2rem}.score{font:800 3.4rem var(--hf);color:var(--c)}
+.conf{position:fixed;top:-40px;font-size:1.8rem;pointer-events:none;z-index:50;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
-.reset{margin:30px auto 0;display:block;color:var(--mute);text-decoration:underline;min-height:44px}
+.toast{position:fixed;left:50%;bottom:6.2rem;z-index:60;transform:translateX(-50%);background:#2a1606;color:#ffe9a8;padding:.7rem 1.1rem;border-radius:1rem;font-weight:700;box-shadow:0 10px 30px -10px #000a;animation:tin .35s both;max-width:92vw;text-align:center}
+@keyframes tin{from{transform:translate(-50%,20px);opacity:0}}
+.timers{position:fixed;left:.6rem;right:.6rem;bottom:4.6rem;z-index:30;display:flex;gap:.4rem;flex-wrap:wrap;justify-content:center;pointer-events:none}
+.tm{pointer-events:auto;display:flex;align-items:center;gap:.4rem;background:var(--card);border:2px solid var(--c);color:var(--ink);border-radius:99px;padding:.3rem .4rem .3rem .8rem;font-weight:700;box-shadow:0 8px 20px -10px #0008;animation:tin .3s both}
+.tm .x{width:2rem;height:2rem;border-radius:50%;background:var(--line)}
+.tm.done{background:var(--mirchi);color:#fff;animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.res{display:flex;gap:.7rem;align-items:center;width:100%;text-align:left;padding:.7rem .85rem;background:var(--card);border:2px solid var(--line);border-radius:1rem;margin-top:.5rem;min-height:3.3rem}
+.res .e{font-size:1.5rem}
+.gl{display:grid;grid-template-columns:2.4rem minmax(0,1fr);gap:.6rem;padding:.7rem .85rem;background:var(--card);border:2px solid var(--line);border-radius:1rem;margin-top:.5rem;animation:up .35s both}
+.gl .e{font-size:1.6rem}.gl b{font-family:var(--hf);font-size:1.1rem}
+.shop{display:flex;align-items:center;gap:.7rem;padding:.55rem .8rem;background:var(--card);border:2px solid var(--line);border-radius:.9rem;margin-top:.45rem;min-height:3rem;width:100%;text-align:left}
+.shop.y .n{text-decoration:line-through;opacity:.5}.shop .n{flex:1}.shop small{color:var(--mute);display:block;font-size:.78rem}
+.empty{text-align:center;color:var(--mute);padding:2rem 1rem}.empty div{font-size:3.5rem}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(6.5rem,1fr));gap:.6rem}
+.bd{text-align:center;background:var(--card);border:2px solid var(--line);border-radius:1rem;padding:.7rem .4rem;font-size:.82rem}
+.bd div{font-size:2.1rem}.bd.no{filter:grayscale(1);opacity:.45}
+.prof{display:flex;gap:.5rem;flex-wrap:wrap}
+.pf{display:flex;align-items:center;gap:.35rem;min-height:2.75rem;padding:.3rem .8rem;border-radius:99px;border:2px solid var(--line);background:var(--card);font-weight:600}
+.pf.on{border-color:var(--mirchi);background:color-mix(in srgb,var(--mirchi) 10%,var(--card))}
+.emr{display:flex;gap:.3rem;flex-wrap:wrap;margin-top:.5rem}.emr button{font-size:1.5rem;width:2.75rem;height:2.75rem;border-radius:.7rem}.emr button.on{background:var(--line)}
+.cert{margin-top:1.2rem;background:linear-gradient(160deg,#fff6d6,#ffe08a);color:#2a1606;border:6px double #b07d00;border-radius:1.4rem;padding:1.6rem 1.1rem;text-align:center;animation:pop .7s cubic-bezier(.2,1.6,.4,1)}
+.cert h2{font-size:1.8rem}.cert .nm{font:800 2.2rem var(--hf);color:#9c1c0f;margin:.4rem 0}
+.muted{color:var(--mute)}
 .view{animation:fade .35s both}@keyframes fade{from{opacity:0;transform:translateY(8px)}}
-@media(max-width:600px){.hero .in{grid-template-columns:minmax(0,1fr)}.ringbox{margin:0 auto;width:170px;height:170px}.lv{grid-template-columns:52px minmax(0,1fr)}.lv .em{width:52px;height:52px;font-size:28px}.lv .st{grid-column:2}}
+@media(max-width:600px){.hero .in{grid-template-columns:minmax(0,1fr)}.ringbox{margin:0 auto;width:10.5rem;height:10.5rem}.lv{grid-template-columns:3.3rem minmax(0,1fr)}.lv .em{width:3.3rem;height:3.3rem;font-size:1.75rem}.lv .st{grid-column:2}.cook .big p{font-size:1.3rem}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="top"><button class="ib" id="homeBtn" aria-label="मुख्य पान">🏠</button><b>🍳 चला स्वयंपाक शिकूया</b><span id="topPct" class="ib" aria-label="एकूण प्रगती">0%</span></div>
-<div id="app"></div>
+<div class="top"><button class="ib" id="backBtn" aria-label="मागे">🏠</button><b id="ttl">🍳 चला स्वयंपाक शिकूया</b><span class="chip" id="stk" title="सलग दिवस">🔥 0</span><span class="chip" id="xp" title="गुण">⭐ 0</span></div>
+<main id="app"></main>
+<div class="timers" id="timers" aria-live="polite"></div>
+<nav class="nav" id="nav">
+<button data-tab="home"><span>🏠</span>मुख्य</button>
+<button data-tab="search"><span>🔍</span>शोध</button>
+<button data-tab="gloss"><span>📖</span>शब्दकोश</button>
+<button data-tab="shop"><span>🛒</span>यादी</button>
+<button data-tab="me"><span>👤</span>मी</button>
+</nav>
 <script>
 {
+// ===== CONTENT =====
+// info lesson: {t,e,i,p:[...],tip}
+// recipe: {t,e,i,sv,tm,fl,ing:[[name,qty,unit]],st:[[text,cue,seconds]],mis:[...],tip}
+// quiz: [question, options, answerIndex, explanation]
 const L=[
-{mr:"विद्यार्थी",en:"Student",em:"🧑‍🎓",c:"#2f8f3a",sub:"स्वयंपाकघराची ओळख",lessons:[
-{t:"स्वच्छता आणि सुरक्षितता",e:"🧼",i:"स्वयंपाक सुरू करण्याआधी स्वच्छता हा पहिला नियम.",p:["साबणाने किमान २० सेकंद हात धुवा.","कच्च्या मांसासाठी आणि भाज्यांसाठी वेगळे चॉपिंग बोर्ड वापरा.","गॅस पेटवण्याआधी लायटर तयार ठेवा; गॅस उघडा ठेवून थांबू नका.","गरम भांडे पकडण्यासाठी कोरडे कापड किंवा पकड वापरा — ओले कापड चटका देते.","शिजवलेले अन्न खोलीच्या तापमानात २ तासांपेक्षा जास्त ठेवू नका."],tip:"तेलाला आग लागली तर पाणी कधीही टाकू नका — झाकण ठेवा आणि गॅस बंद करा."},
-{t:"भांडी आणि साधने",e:"🍳",i:"योग्य कामासाठी योग्य भांडे — अर्धे काम सोपे!",p:["कुकर — डाळ, भात, कडधान्ये लवकर शिजवण्यासाठी.","कढई — फोडणी, भाज्या आणि तळण्यासाठी.","तवा — पोळी, भाकरी, धिरडी.","पातेले — चहा, दूध, आमटी.","चाकू, विळी, किसणी, पोळपाट-लाटणे — तयारीची साधने."],tip:"जाड बुडाचे भांडे वापरल्यास अन्न लवकर करपत नाही."},
-{t:"मोजमाप शिका",e:"📏",i:"अचूक माप = प्रत्येक वेळी तीच चव.",p:["१ कप = सुमारे २४० मिली.","१ मोठा चमचा (टेबलस्पून) = १५ मिली; १ छोटा चमचा (टीस्पून) = ५ मिली.","३ छोटे चमचे = १ मोठा चमचा.","चिमूटभर म्हणजे अंगठा आणि दोन बोटांत मावेल इतके.","मीठ नेहमी थोडे कमी घाला — नंतर वाढवता येते, कमी करता येत नाही."],tip:"सुरुवातीला मोजूनच घाला; अनुभवाने अंदाज आपोआप येतो."},
-{t:"पहिली रेसिपी: वरण-भात",e:"🍚",i:"महाराष्ट्राचे सर्वात लाडके साधे जेवण.",p:["तांदूळ २–३ वेळा धुवून १५ मिनिटे भिजवा.","१ कप तांदळाला साधारण २ कप पाणी; कुकरला २ शिट्ट्या.","तूरडाळ धुवून त्यात पाणी, हळद आणि थेंबभर तेल घालून कुकरला ३–४ शिट्ट्या.","शिजलेली डाळ घोटून त्यात मीठ आणि गरजेनुसार पाणी घाला.","वरून साजूक तूप आणि लिंबू — झाले वरण-भात!"],tip:"कुकरची वाफ आपोआप जाऊ द्या, मगच झाकण उघडा."}],
-q:[["शिजवलेले अन्न खोलीच्या तापमानात जास्तीत जास्त किती वेळ ठेवावे?",["६ तास","२ तास","१२ तास","कितीही वेळ"],1],
-["तेलाला आग लागल्यास काय करावे?",["पाणी टाकावे","झाकण ठेवून गॅस बंद करावा","फुंकर मारावी","पंख्याचा वारा द्यावा"],1],
-["१ मोठा चमचा = किती छोटे चमचे?",["२","३","४","५"],1],
-["भातासाठी तांदूळ : पाणी साधारण प्रमाण किती?",["१ : १","१ : २","१ : ५","२ : १"],1],
-["पोळी भाजण्यासाठी कोणते भांडे वापरतात?",["कुकर","पातेले","तवा","किसणी"],2]]},
-{mr:"विश्लेषक",en:"Analyst",em:"🔍",c:"#1c6fd1",sub:"चवीचे विज्ञान",lessons:[
-{t:"फोडणीचे शास्त्र",e:"🔥",i:"फोडणी म्हणजे मराठी स्वयंपाकाचा आत्मा.",p:["तेल चांगले गरम करा — पण धूर येऊ देऊ नका.","आधी मोहरी घाला; ती तडतडली की जिरे.","मग हिंग, कढीपत्ता आणि शेवटी हळद — हळद लवकर करपते.","आच मध्यम ठेवा; मसाले करपले तर कडवट चव येते.","फोडणीमुळे मसाल्यांचा सुगंध तेलात उतरतो आणि पूर्ण पदार्थात पसरतो."],tip:"मोहरी तडतडली नाही तर ती कच्ची लागते — थोडा धीर धरा."},
-{t:"षड्रस — सहा चवी",e:"👅",i:"प्रत्येक उत्तम पदार्थ म्हणजे चवींचा समतोल.",p:["गोड — गूळ, साखर (आमटीत थोडा गूळ).","आंबट — चिंच, कोकम, लिंबू, टोमॅटो.","खारट — मीठ.","तिखट — मिरची, आले, मिरी.","कडू — मेथी, कारले.","तुरट — आवळा, कच्ची केळी, डाळी."],tip:"चव फिकी वाटली तर आधी मीठ आणि आंबटपणा तपासा. मराठी आमटीची खासियत — गोड, आंबट, तिखट यांचा समतोल."},
-{t:"महाराष्ट्रीय मसाले",e:"🌶️",i:"मसाल्याचा डबा ओळखा, चव तुमच्या हातात!",p:["गोडा मसाला — आमटी, मसालेभात, भाज्यांसाठी; सौम्य आणि सुगंधी.","काळा मसाला / कांदा-लसूण मसाला — तिखट आणि खमंग; उसळ, रस्सा, मिसळीसाठी.","मालवणी मसाला — कोकणातील मासे, कोंबडी यांसाठी.","मसाले हवाबंद डब्यात, उजेडापासून दूर ठेवा.","अख्खे मसाले कोरडे भाजून दळल्यास सुगंध वाढतो."],tip:"नवीन मसाला वापरताना आधी अर्धा चमचा घालून चव बघा."},
-{t:"चिरण्याचे प्रकार",e:"🔪",i:"कसे चिरता यावर पदार्थ कसा शिजतो ते ठरते.",p:["बारीक चिरणे — कांदा, कोथिंबीर, मिरची (पोहे, उपमा).","फोडी — बटाटा, भोपळा यांचे चौकोनी तुकडे (भाजी).","उभे काप — कांदा, ढोबळी मिरची (भजी, परतलेल्या भाज्या).","किसणे — गाजर, काकडी, खोबरे (कोशिंबीर).","एकसारखे तुकडे = एकसारखे शिजणे."],tip:"चाकू धारदार ठेवा — बोथट चाकू जास्त घसरतो आणि जास्त धोकादायक असतो."}],
-q:[["फोडणीत हळद शेवटी का घालतात?",["रंग जाण्यासाठी","ती लवकर करपते म्हणून","तेल थंड करण्यासाठी","मोहरी वाचवण्यासाठी"],1],
-["पुढीलपैकी आंबट चव देणारा पदार्थ कोणता?",["गूळ","कोकम","मेथी","मीठ"],1],
-["आमटी आणि मसालेभातासाठी पारंपरिक मसाला कोणता?",["गोडा मसाला","मालवणी मसाला","चाट मसाला","सांबार मसाला"],0],
-["षड्रसांमध्ये नसलेली चव कोणती?",["तुरट","कडू","उमामी","आंबट"],2],
-["भाजीचे तुकडे एकसारखे का कापावेत?",["फक्त दिसायला","एकसारखे शिजण्यासाठी","कमी वेळात कापायला","तेल वाचवण्यासाठी"],1]]},
-{mr:"तज्ञ",en:"Specialist",em:"👩‍🍳",c:"#e0590c",sub:"महाराष्ट्रीय खासियत",lessons:[
-{t:"कांदे पोहे",e:"🟡",i:"सकाळच्या नाश्त्याचा राजा.",p:["जाड पोहे चाळणीत घेऊन पाण्याखाली धुवा; भिजत ठेवू नका.","त्यावर मीठ आणि चिमूटभर साखर घालून ५ मिनिटे झाकून ठेवा.","तेलात मोहरी, कढीपत्ता, मिरची, शेंगदाणे; मग कांदा गुलाबी होईपर्यंत परता.","हळद घालून पोहे घाला, हलक्या हाताने मिसळा, झाकण ठेवून २ मिनिटे वाफ द्या.","वरून कोथिंबीर, खोबरे आणि लिंबू."],tip:"जास्त ढवळल्यास पोहे गिचका होतात — हलका हात ठेवा."},
-{t:"पिठलं-भाकरी",e:"🫓",i:"गावाकडची साधी पण अप्रतिम जोडी.",p:["बेसन पाण्यात गुठळ्या न राहता कालवा (साधारण १ : ३).","फोडणीत लसूण, हिरवी मिरची आणि कांदा परता.","बेसनाचे पाणी ओतून सतत ढवळा — नाहीतर गुठळ्या होतात.","झाकण ठेवून मंद आचेवर वाफ येऊ द्या.","भाकरीसाठी ज्वारीचे पीठ कोमट पाण्याने मळा आणि लगेच थापा."],tip:"भाकरी तव्यावर टाकल्यावर वरच्या बाजूला पाण्याचा हात फिरवा — छान फुगते."},
-{t:"झणझणीत मिसळ",e:"🌶️",i:"पुणे-कोल्हापूर-नाशिकची शान.",p:["मोड आलेली मटकी हळद आणि मीठ घालून शिजवा (उसळ).","कट (तर्री): कांदा-खोबरे भाजून वाटा; भरपूर तेलात कांदा-लसूण मसाला घालून रस्सा करा.","तेलाचा तवंग वर येईपर्यंत कट उकळा.","वाटीत उसळ, वर कट, फरसाण, कांदा, कोथिंबीर आणि लिंबू.","पावासोबत गरमागरम वाढा."],tip:"तिखटपणा प्रत्येकाला हवा तसा मिळावा म्हणून कट वेगळ्या वाटीत द्या."},
-{t:"पुरणपोळी",e:"🥮",i:"सणासुदीचा गोड मुकुटमणी.",p:["हरभरा डाळ शिजवून पाणी काढून ठेवा (त्याची कटाची आमटी होते).","डाळ आणि गूळ साधारण समप्रमाणात घेऊन मंद आचेवर घट्ट होईपर्यंत शिजवा.","वेलची, जायफळ घालून पुरणयंत्रातून वाटा.","कणिक सैलसर, भरपूर तेल घालून मळा आणि किमान १ तास ठेवा.","गोळ्यात पुरण भरून हलक्या हाताने लाटा, तव्यावर दोन्ही बाजू भाजा."],tip:"पुरणात उलथने उभे राहिले की पुरण तयार झाले."}],
-q:[["कांदे पोहे करताना पोहे कसे घ्यावेत?",["रात्रभर भिजवावे","फक्त धुवून निथळावे","उकळावे","तळावे"],1],
-["पिठल्यात गुठळ्या होऊ नयेत म्हणून काय करावे?",["सतत ढवळावे","मोठ्या आचेवर ठेवावे","मीठ आधी टाकावे","झाकण कधीच ठेवू नये"],0],
-["मिसळीसाठी मुख्य कडधान्य कोणते?",["मूग","मटकी","राजमा","चवळी"],1],
-["पुरणासाठी कोणती डाळ वापरतात?",["तूरडाळ","मूगडाळ","हरभरा डाळ","उडीद डाळ"],2],
-["पुरण तयार झाल्याची खूण कोणती?",["रंग काळा होणे","उलथने उभे राहणे","पाणी सुटणे","फेस येणे"],1]]},
-{mr:"सल्लागार",en:"Consultant",em:"📋",c:"#c2255c",sub:"जेवणाचे नियोजन",lessons:[
-{t:"पारंपरिक मराठी थाळी",e:"🍽️",i:"ताट वाढण्यालाही शास्त्र आहे!",p:["ताटात डावीकडे मीठ, लिंबू, चटणी, कोशिंबीर.","उजवीकडे भाज्या, उसळ, आमटी.","मध्यभागी पोळी/भाकरी आणि भात.","थाळीत सहाही चवी असाव्यात — गोड पदार्थ, आंबट आमटी, तिखट चटणी.","एक कोरडी आणि एक रस्सा भाजी असा समतोल ठेवा."],tip:"रंगांचा विचार करा — हिरवी भाजी, पिवळे वरण, लाल चटणी — ताट आकर्षक दिसते."},
-{t:"पोषण संतुलन",e:"🥗",i:"चविष्ट आणि आरोग्यदायी — दोन्ही एकत्र.",p:["ताटाचा अर्धा भाग भाज्या आणि कोशिंबीर.","पाव भाग धान्य — पोळी, भाकरी, भात.","पाव भाग प्रथिने — डाळ, उसळ, दही, अंडी, मासे.","ज्वारी, बाजरी, नाचणी अशी भरड धान्ये आठवड्यातून वापरा.","तळलेले आणि गोड पदार्थ अधूनमधूनच."],tip:"मोड आलेली कडधान्ये प्रथिनांचा स्वस्त आणि उत्तम स्रोत आहेत."},
-{t:"आठवड्याचा मेनू आणि बजेट",e:"📅",i:"नियोजन केले तर वेळ आणि पैसा दोन्ही वाचतात.",p:["रविवारी आठवड्याचा मेनू ठरवा आणि त्यानुसार खरेदीची यादी करा.","एका तयारीचे दोन उपयोग — आज उसळ, उद्या त्याचीच मिसळ.","हंगामी भाज्या स्वस्त, ताज्या आणि चविष्ट असतात.","कडधान्ये आधीच भिजवण्याचे नियोजन करा (रात्री भिजवा, सकाळी मोड).","डाळी, तांदूळ, पीठ घाऊक घेतल्यास खर्च कमी होतो."],tip:"फ्रिजवर मेनूची यादी लावा — \"आज काय करू?\" हा प्रश्नच संपतो."},
-{t:"साठवण आणि उरलेले अन्न",e:"🧊",i:"अन्न वाया न घालवणे हे खरे कौशल्य.",p:["शिजवलेले अन्न थोडे थंड करून २ तासांच्या आत फ्रिजमध्ये ठेवा.","फ्रिजमधील शिजवलेले अन्न साधारण २–३ दिवसांत संपवा.","पुन्हा गरम करताना सगळीकडे वाफाळेपर्यंत गरम करा; वारंवार गरम करू नका.","उरलेल्या भाताचा फोडणीचा भात, पोळीचा कुस्करा करा.","\"आधी आलेले, आधी वापरा\" — जुना माल पुढे ठेवा."],tip:"डब्यांवर तारीख लिहिण्याची सवय लावा."}],
-q:[["पारंपरिक थाळीत कोशिंबीर कुठे वाढतात?",["उजवीकडे","डावीकडे","मध्यभागी","ताटाबाहेर"],1],
-["संतुलित ताटाचा अर्धा भाग कशाचा असावा?",["भात","भाज्या व कोशिंबीर","गोड पदार्थ","तळलेले पदार्थ"],1],
-["हंगामी भाज्या वापरण्याचा फायदा कोणता?",["महाग असतात","स्वस्त व ताज्या","लवकर खराब होतात","चव नसते"],1],
-["शिजवलेले अन्न किती वेळात फ्रिजमध्ये ठेवावे?",["२ तासांच्या आत","दुसऱ्या दिवशी","६ तासांनंतर","कधीही"],0],
-["\"आधी आलेले, आधी वापरा\" याचा अर्थ काय?",["नवीन माल आधी वापरणे","जुना माल आधी वापरणे","सगळे एकदम वापरणे","माल न वापरणे"],1]]},
-{mr:"सोल्युशन आर्किटेक्ट",en:"Solution Architect",em:"🏛️",c:"#6741d9",sub:"स्वयंपाकाचा शिल्पकार",lessons:[
-{t:"मोठ्या प्रमाणात स्वयंपाक",e:"👨‍👩‍👧‍👦",i:"४ जणांची रेसिपी ४० जणांसाठी कशी?",p:["धान्य, डाळ, भाज्या — सरळ पटीत वाढवा (४ → ४० म्हणजे १० पट).","मीठ, तिखट, मसाले मात्र आधी सुमारे ७०–८०% घाला, मग चव घेऊन वाढवा.","शिजण्याचा वेळ सरळ १० पट होत नाही; मोठ्या भांड्यात उष्णता पसरायला वेळ लागतो.","मोठ्या प्रमाणासाठी जाड बुडाची, रुंद भांडी वापरा.","जास्तीत जास्त काम आदल्या दिवशी — चिरणे, वाटणे, भिजवणे."],tip:"\"मिझ ऑं प्लास\" (Mise en place) — सर्व साहित्य आधी तयार ठेवणे — मोठ्या स्वयंपाकाचा पाया."},
-{t:"स्वतःची रेसिपी डिझाइन करा",e:"🧪",i:"आता तुम्ही रेसिपी वाचणारे नाही, बनवणारे!",p:["मूळ पदार्थाचा \"आधार\" ओळखा (उदा. पोहे = धान्य + फोडणी + आंबट).","एका वेळी एकच बदल करा — म्हणजे काय परिणाम झाला ते कळते.","फ्युजन कल्पना: थालीपीठ पिझ्झा, मिसळ पास्ता, पुरणपोळी आइसक्रीम.","चव, पोत (कुरकुरीत/मऊ) आणि रंग — तिन्हींमध्ये विरोधाभास ठेवा.","प्रत्येक प्रयोग वहीत लिहा: प्रमाण, वेळ, निकाल."],tip:"चांगली रेसिपी म्हणजे दुसरे कोणीही ती तशीच पुन्हा बनवू शकेल अशी लिहिलेली."},
-{t:"सादरीकरण (प्लेटिंग)",e:"🎨",i:"माणूस आधी डोळ्यांनी जेवतो!",p:["पांढरी किंवा साधी ताटली पदार्थाचे रंग उठावदार करते.","विषम संख्येत (३ किंवा ५) तुकडे मांडल्यास नैसर्गिक दिसते.","उंची द्या — भात वाटीत दाबून ताटलीत मध्यभागी उलटा.","सजावट खाण्यायोग्य आणि पदार्थाशी संबंधित असावी (कोथिंबीर, खोबरे, डाळिंब).","वाढण्याआधी ताटलीची कड स्वच्छ पुसा."],tip:"एक मुख्य आकर्षण ठेवा; ताटली गच्च भरू नका."},
-{t:"समस्या निवारण आणि व्यवस्थापन",e:"🛠️",i:"चूक सुधारता येणे हेच खरे प्रावीण्य.",p:["मीठ जास्त झाले: प्रमाण वाढवा (अजून भाजी/डाळ) किंवा पाणी, दही घाला.","तिखट जास्त झाले: दही, साय, खोबरे किंवा थोडा गूळ घाला.","रस्सा पातळ झाला: झाकण काढून आटवा किंवा दाण्याचा कूट/भाजलेले बेसन घाला.","करपले: लगेच वरचा भाग दुसऱ्या भांड्यात काढा, तळ खरवडू नका.","कामाचा क्रम: जास्त वेळ लागणारे (डाळ, कडधान्य) आधी, ताजे (पोळी, कोशिंबीर) शेवटी."],tip:"\"चव घ्या, बदला, पुन्हा चव घ्या\" — हा तज्ञांचा मूलमंत्र."}],
-q:[["रेसिपी १० पट करताना मसाले कसे घालावेत?",["सरळ १० पट","आधी कमी घालून, चव बघून वाढवावे","अजिबात घालू नयेत","२० पट"],1],
-["Mise en place म्हणजे काय?",["शेवटची सजावट","सर्व साहित्य आधी तयार ठेवणे","भांडी धुणे","फक्त तळणे"],1],
-["नवीन रेसिपीत बदल करण्याची उत्तम पद्धत कोणती?",["सगळे एकदम बदलणे","एका वेळी एकच बदल","काहीच न लिहिणे","फक्त अंदाजाने"],1],
-["तिखट जास्त झाल्यास काय घालावे?",["अजून मिरची","दही किंवा खोबरे","मीठ","हळद"],1],
-["कामाच्या क्रमात शेवटी काय करावे?",["कडधान्य शिजवणे","डाळ भिजवणे","पोळी व कोशिंबीर","मसाला दळणे"],2]]}
+{mr:"विद्यार्थी",en:"Student",em:"🧑‍🎓",c:"#2f8f3a",sub:"स्वयंपाकघराची ओळख",ls:[
+{t:"स्वच्छता आणि सुरक्षितता",e:"🧼",i:"स्वयंपाक सुरू करण्याआधी स्वच्छता आणि सुरक्षितता हा पहिला नियम.",p:[
+"साबणाने किमान २० सेकंद हात धुवा; कच्चे मांस, मासे, अंडी हाताळल्यानंतर पुन्हा धुवा.",
+"भाज्या वाहत्या पाण्याखाली धुवा; पालेभाज्या पाण्यात २–३ वेळा हलवून माती काढा.",
+"कच्च्या मांस-माशांसाठी आणि भाज्यांसाठी वेगळे चॉपिंग बोर्ड व चाकू वापरा.",
+"गॅस: आधी लायटर/काडी तयार ठेवा, मग नॉब उघडा. गॅसचा वास आला तर नॉब व सिलिंडर बंद करा, खिडक्या उघडा आणि विजेचे कोणतेही बटण दाबू नका.",
+"इंडक्शन: फक्त सपाट तळाची, चुंबक चिकटणारी (लोखंड/स्टील) भांडी चालतात. वापरानंतर पृष्ठभाग गरम असतो — लगेच हात लावू नका.",
+"भांड्यांचे हँडल ओट्याच्या आत वळवा, बाहेर नाही — धक्का लागून गरम पदार्थ सांडत नाही.",
+"गरम भांडे कोरड्या कापडाने किंवा पकडीने धरा — ओले कापड लगेच चटका देते."],
+tip:"तेलाला आग लागली तर पाणी कधीही टाकू नका — गॅस बंद करा आणि झाकण ठेवा."},
+{t:"प्रेशर कुकर सुरक्षितता",e:"🫕",i:"कुकर हा सर्वात उपयोगी, पण काळजीने वापरायचा मित्र.",p:[
+"प्रत्येक वापराआधी रबरी रिंग (गॅस्केट) आणि शिट्टीचे छिद्र तपासा — छिद्रात अन्न अडकलेले नसावे.",
+"कुकर ⅔ पेक्षा जास्त भरू नका; डाळ, कडधान्ये, भात असल्यास अर्ध्यापर्यंतच — त्यांना फेस येतो.",
+"कुकरमध्ये किमान १ कप पाणी असल्याशिवाय गॅस लावू नका.",
+"पहिली शिट्टी मोठ्या आचेवर, नंतर आच मध्यम करा.",
+"शिट्टी झाल्यावर वाफ आपोआप जाऊ द्या; शिट्टी उचलून किंवा जबरदस्तीने झाकण उघडू नका.",
+"सेफ्टी व्हॉल्व्ह वितळला किंवा गॅस्केट सैल झाली तर नवीन बसवल्याशिवाय कुकर वापरू नका."],
+tip:"शिट्टी येत नसेल आणि कडेने वाफ गळत असेल तर गॅस्केट सैल आहे — बदला."},
+{t:"भांडी आणि साधने",e:"🍳",i:"योग्य कामासाठी योग्य भांडे — अर्धे काम सोपे!",p:[
+"कुकर — डाळ, भात, कडधान्ये लवकर शिजवण्यासाठी.",
+"कढई — फोडणी, भाज्या, तळण्यासाठी. जाड बुडाची घ्या.",
+"तवा — पोळी, भाकरी, धिरडी, फिश फ्राय.",
+"पातेले — चहा, दूध, आमटी, उपमा.",
+"परात, पोळपाट-लाटणे — कणिक मळणे, पोळी लाटणे.",
+"चाकू, विळी, किसणी, रवी, गाळणी, उलथने, झारा — तयारीची आणि वाढण्याची साधने."],
+tip:"जाड बुडाच्या भांड्यात उष्णता सगळीकडे सारखी पसरते, त्यामुळे अन्न करपत नाही."},
+{t:"मोजमाप शिका",e:"📏",i:"अचूक माप = प्रत्येक वेळी तीच चव.",p:[
+"या ॲपमध्ये १ कप = सुमारे २४० मिली (मापाचा कप).",
+"१ मोठा चमचा (टेबलस्पून) = १५ मिली; १ छोटा चमचा (टीस्पून) = ५ मिली; ३ छोटे = १ मोठा.",
+"घरची वाटी साधारण १५०–२०० मिलीची असते — म्हणून रेसिपीसाठी एकच ठरलेला कप वापरा.",
+"चिमूटभर = अंगठा आणि दोन बोटांत मावेल इतके.",
+"कोरडे पदार्थ (पीठ, रवा) कपात भरून वरून सपाट करा — दाबून भरू नका.",
+"मीठ नेहमी थोडे कमी घाला — नंतर वाढवता येते, कमी करता येत नाही."],
+tip:"प्रत्येक रेसिपीत 'वाढपी' बदलले की साहित्य आपोआप बदलते — ते वापरून पाहा!"},
+{t:"मसाला चहा",e:"☕",i:"दिवसाची सुरुवात — पहिली, सोपी रेसिपी.",sv:2,tm:"८ मिनिटे",fl:"मध्यम",
+ing:[["पाणी",1,"कप"],["दूध",1,"कप"],["चहापत्ती",2,"छोटे चमचे"],["साखर",2,"छोटे चमचे"],["आले (किसलेले)",0.5,"इंच"],["वेलची (ऐच्छिक)",1,"नग"]],
+st:[["पातेल्यात पाणी उकळायला ठेवा.","पाण्याला बुडबुडे येऊ लागले",0],
+["आले आणि ठेचलेली वेलची घालून १ मिनिट उकळा.","आल्याचा वास सुटला",60],
+["चहापत्ती आणि साखर घालून २ मिनिटे उकळा.","पाणी गडद तपकिरी झाले",120],
+["दूध घाला. उकळी आली की उतू जाऊ नये म्हणून आच कमी करा, २ मिनिटे उकळा.","चहा फेसाळून वर येतो, रंग सोनेरी-तपकिरी",120],
+["गॅस बंद करून गाळणीने कपात गाळा.","",0]],
+mis:["दूध आधी घातल्यास पत्तीचा रंग नीट उतरत नाही.","आले दुधासोबत जास्त वेळ उकळल्यास दूध फाटू शकते — आले पाण्यातच घाला."],
+tip:"कडक चहा हवा तर पत्ती जास्त वेळ उकळा, दूध कमी घाला."},
+{t:"वरण-भात",e:"🍚",i:"महाराष्ट्राचे सर्वात लाडके साधे जेवण — एकाच कुकरमध्ये.",sv:3,tm:"३५ मिनिटे (भिजवणे धरून)",fl:"मोठी → मध्यम",
+ing:[["तांदूळ",1,"कप"],["भातासाठी पाणी",1.75,"कप"],["तूरडाळ",0.5,"कप"],["डाळीसाठी पाणी",1.5,"कप"],["हळद",0.25,"छोटा चमचा"],["हिंग",1,"चिमूट"],["मीठ",0.75,"छोटा चमचा"],["साजूक तूप",3,"छोटे चमचे"],["लिंबू",0.5,"नग"]],
+st:[["तांदूळ पाणी स्वच्छ होईपर्यंत २–३ वेळा धुवा आणि १५ मिनिटे भिजवा.","धुतलेले पाणी जवळजवळ स्वच्छ दिसते",900],
+["तूरडाळ २–३ वेळा धुवा. एका डब्यात डाळ, डाळीचे पाणी, हळद, हिंग आणि थेंबभर तेल घाला.","",0],
+["दुसऱ्या डब्यात भिजवलेले तांदूळ निथळून भाताचे पाणी घाला.","",0],
+["कुकरमध्ये तळाशी १ कप पाणी ओता, दोन्ही डबे एकावर एक ठेवा आणि झाकण लावा.","",0],
+["मोठ्या आचेवर पहिली शिट्टी, मग मध्यम आचेवर अजून २ शिट्ट्या. गॅस बंद करा.","एकूण ३ शिट्ट्या झाल्या",0],
+["वाफ आपोआप जाऊ द्या, मगच झाकण उघडा.","शिट्टी हलवल्यावर वाफ येत नाही",600],
+["डाळ रवीने घोटून गुळगुळीत करा. मीठ आणि हवे तसे गरम पाणी घालून एक उकळी काढा.","वरण चमच्यावरून सहज ओघळते — ना पाणचट, ना घट्ट",180],
+["गरम भातावर वरण, वरून साजूक तूप आणि लिंबू पिळून वाढा.","",0]],
+mis:["भिजवलेल्या तांदळाला २ कप पाणी घातल्यास भात गिचका होतो.","डाळ न घोटल्यास वरण पाणचट लागते."],
+tip:"भात पातेल्यात करायचा असल्यास: न भिजवलेल्या १ कप तांदळाला २ कप उकळते पाणी, झाकून मंद आचेवर १२–१५ मिनिटे."},
+{t:"काकडीची कोशिंबीर",e:"🥒",i:"ताटाच्या डावीकडची थंडगार साथ.",sv:3,tm:"१० मिनिटे",fl:"फक्त फोडणीसाठी — मध्यम",
+ing:[["काकडी",2,"नग"],["दाण्याचा कूट",2,"मोठे चमचे"],["हिरवी मिरची (बारीक)",1,"नग"],["कोथिंबीर",2,"मोठे चमचे"],["दही (ऐच्छिक)",2,"मोठे चमचे"],["साखर",0.5,"छोटा चमचा"],["लिंबू",0.5,"नग"],["मीठ",0,"चवीनुसार"],["तेल",1,"छोटा चमचा"],["मोहरी",0.25,"छोटा चमचा"],["जिरे",0.25,"छोटा चमचा"]],
+st:[["काकडी धुवून सोला आणि बारीक चिरा किंवा किसा.","",0],
+["किसली असल्यास हलके पिळून जास्तीचे पाणी काढा.","",0],
+["दाण्याचा कूट, मिरची, कोथिंबीर, साखर (आणि दही) मिसळा.","",0],
+["छोट्या कढलीत तेल गरम करून मोहरी तडतडवा, मग जिरे. ही फोडणी कोशिंबिरीवर ओता.","मोहरी तडतडली",0],
+["मीठ आणि लिंबू वाढण्याच्या आधी लगेच घाला.","",0]],
+mis:["मीठ आधीच घातल्यास काकडीला पाणी सुटून कोशिंबीर पाणचट होते."],
+tip:"काकडीऐवजी गाजर, टोमॅटो-कांदा किंवा कोबी वापरून हीच पद्धत करा."},
+{t:"मऊ पोळी / चपाती",e:"🫓",i:"रोजच्या जेवणाचा आधार — सरावाने हात बसतो.",sv:3,tm:"४५ मिनिटे (मुरवणे धरून)",fl:"मध्यम-मोठी",
+ing:[["गव्हाचे पीठ (कणिक)",2,"कप"],["कोमट पाणी (अंदाजे)",0.75,"कप"],["तेल",2,"छोटे चमचे"],["मीठ",0.5,"छोटा चमचा"],["लाटताना कोरडे पीठ",0.25,"कप"],["तूप",0,"वरून लावायला"]],
+st:[["परातीत पीठ आणि मीठ घ्या. थोडे-थोडे पाणी घालत मळा — एकदम पाणी ओतू नका.","",0],
+["तेल लावून ५–७ मिनिटे तळहाताच्या टाचेने दाबत मळा.","कणिक मऊ, गुळगुळीत आणि बोटाला चिकटत नाही",420],
+["झाकून २० मिनिटे मुरू द्या.","",1200],
+["लिंबाएवढे गोळे करा. गोळा कोरड्या पिठात घोळवून मध्यापासून कडेकडे लाटा, मधे पोळी फिरवत राहा.","सुमारे ६–७ इंच गोल, सगळीकडे सारखी पातळ",0],
+["तवा मध्यम-मोठ्या आचेवर गरम करा आणि पोळी टाका.","तव्यावर पाण्याचे थेंब लगेच चर्र करून उडतात",0],
+["पृष्ठभागावर छोटे फोड आले की उलटा.","खालच्या बाजूला हलके तपकिरी ठिपके",30],
+["दुसरी बाजू ३०–४० सेकंद भाजा. पुन्हा उलटा आणि स्वच्छ कपड्याने कडेला हलके दाबा.","पोळी फुग्यासारखी फुगली",40],
+["तूप लावून डब्यात कपड्यात गुंडाळून ठेवा.","",0]],
+mis:["पीठ सैल झाले तर लाटताना चिकटते — थोडे कोरडे पीठ लावा.","तवा कमी गरम असल्यास पोळी कडक, वातड होते."],
+tip:"पहिल्या पोळ्या गोल नाही झाल्या तरी चालेल — १०–१५ पोळ्यांनंतर हात बसतो!"}],
+q:[["शिजवलेले अन्न खोलीच्या तापमानात जास्तीत जास्त किती वेळ ठेवावे?",["६ तास","२ तास","१२ तास","कितीही वेळ"],1,"२ तासांनंतर जीवाणू झपाट्याने वाढतात, म्हणून त्याआधी फ्रिजमध्ये ठेवा."],
+["तेलाला आग लागल्यास काय करावे?",["पाणी टाकावे","गॅस बंद करून झाकण ठेवावे","फुंकर मारावी","पंख्याचा वारा द्यावा"],1,"पाण्यामुळे जळते तेल उडून आग पसरते; झाकणामुळे हवा बंद होऊन आग विझते."],
+["गॅसचा वास आल्यास सर्वात आधी काय करावे?",["लायटर पेटवून तपासावे","गॅस बंद करून खिडक्या उघडाव्यात","पंख्याचे बटण सुरू करावे","दिवा लावावा"],1,"विजेच्या बटणातूनही ठिणगी पडू शकते; आधी गॅस बंद आणि हवा खेळती."],
+["कुकरमध्ये डाळ शिजवताना कुकर किती भरावा?",["पूर्ण","⅔ पर्यंत","अर्ध्यापर्यंतच","फक्त तळाशी थोडे"],2,"डाळ-कडधान्याला फेस येतो; अर्ध्यापर्यंत भरल्यास शिट्टी अडकत नाही."],
+["१ मोठा चमचा = किती छोटे चमचे?",["२","३","४","५"],1,"१५ मिली ÷ ५ मिली = ३."],
+["भिजवलेल्या १ कप तांदळाला कुकरमध्ये साधारण किती पाणी?",["१ कप","सुमारे १¾ कप","३ कप","५ कप"],1,"भिजवलेला तांदूळ आधीच पाणी शोषतो, म्हणून २ ऐवजी सुमारे १¾ कप."],
+["पोळीसाठी कणिक मळल्यावर काय करावे?",["लगेच लाटावी","झाकून २० मिनिटे मुरू द्यावी","उन्हात ठेवावी","पाण्यात बुडवावी"],1,"मुरवल्याने कणिक सैलावते आणि पोळी मऊ, सहज लाटता येते."],
+["चहात आले कधी घालावे?",["दूध घातल्यानंतर","दूध घालण्याआधी पाण्यात","गाळल्यानंतर","कधीच नाही"],1,"आले पाण्यात उकळल्यास स्वाद उतरतो आणि दूध फाटण्याची शक्यता कमी होते."],
+["कोशिंबिरीत मीठ कधी घालावे?",["सकाळीच","वाढण्याच्या आधी लगेच","काकडी किसण्याआधी","कधीच नाही"],1,"मिठामुळे काकडीला पाणी सुटते; म्हणून शेवटी घाला."]]},
+
+{mr:"विश्लेषक",en:"Analyst",em:"🔍",c:"#1c6fd1",sub:"चवीचे विज्ञान आणि तंत्र",ls:[
+{t:"फोडणीचे शास्त्र",e:"🔥",i:"फोडणी म्हणजे मराठी स्वयंपाकाचा आत्मा.",p:[
+"तेल मध्यम आचेवर गरम करा. एक मोहरीचा दाणा टाकून पाहा — लगेच तडतडला की तेल तयार. धूर येऊ देऊ नका.",
+"आधी मोहरी; ती पूर्ण तडतडली की जिरे.",
+"उडीद/चणा डाळ घालायची असल्यास मोहरीनंतर लगेच — लालसर होईपर्यंत.",
+"मग हिंग, कढीपत्ता, हिरवी मिरची (कढीपत्ता घालताना तेल उडते — मागे सरका).",
+"हळद आणि लाल तिखट सर्वात शेवटी, आणि लगेच भाजी/पाणी/डाळ घाला — ते काही सेकंदांत करपतात.",
+"फोडणीमुळे मसाल्यांचा सुगंध तेलात उतरतो आणि पूर्ण पदार्थात पसरतो."],
+tip:"मोहरी तडतडली नाही तर ती कच्ची, कडवट लागते — थोडा धीर धरा."},
+{t:"षड्रस — सहा चवी",e:"👅",i:"प्रत्येक उत्तम पदार्थ म्हणजे चवींचा समतोल.",p:[
+"गोड — गूळ, साखर (आमटीत थोडा गूळ).","आंबट — चिंच, कोकम, लिंबू, टोमॅटो, दही.","खारट — मीठ.","तिखट — मिरची, आले, मिरी, लसूण.","कडू — मेथी, कारले.","तुरट — आवळा, कच्ची केळी, डाळी."],
+tip:"चव फिकी वाटली तर आधी मीठ आणि आंबटपणा तपासा. मराठी आमटीची खासियत — गोड, आंबट, तिखट यांचा समतोल."},
+{t:"महाराष्ट्रीय मसाले",e:"🌶️",i:"मसाल्याचा डबा ओळखा, चव तुमच्या हातात!",p:[
+"गोडा मसाला — आमटी, मसालेभात, भाज्यांसाठी; सौम्य, सुगंधी. यात धणे, सुके खोबरे, तीळ, दालचिनी, लवंग, दगडफूल असे मसाले असतात.",
+"काळा मसाला / कांदा-लसूण मसाला — तिखट आणि खमंग; उसळ, रस्सा, मिसळीसाठी.",
+"मालवणी मसाला — कोकणातील मासे, कोंबडी, वडे यांसाठी.",
+"मसाल्याच्या डब्यात रोजचे: मोहरी, जिरे, हळद, हिंग, लाल तिखट, धणे-जिरे पूड, गोडा मसाला.",
+"अख्खे मसाले कोरडे भाजून, थंड करून दळल्यास सुगंध खूप वाढतो."],
+tip:"नवीन मसाला वापरताना आधी अर्धा चमचा घालून चव बघा."},
+{t:"चाकू पकड आणि चिरण्याचे प्रकार",e:"🔪",i:"कसे चिरता यावर पदार्थ कसा शिजतो ते ठरते.",p:[
+"पकड: चाकूचे हँडल मुठीत, अंगठा आणि तर्जनी पात्याच्या सुरुवातीला.",
+"दुसऱ्या हाताची बोटे आत वळवा ('मांजराचा पंजा') — पेरे चाकूला मार्गदर्शन करतात, बोटांची टोके सुरक्षित.",
+"बोर्डखाली ओले कापड ठेवा, म्हणजे तो घसरत नाही.",
+"बारीक चिरणे — कांदा, कोथिंबीर, मिरची (पोहे, उपमा). फोडी — बटाटा, भोपळा (भाजी).",
+"उभे काप — कांदा, ढोबळी मिरची (भजी, परतलेल्या भाज्या). किसणे — गाजर, काकडी, खोबरे.",
+"एकसारखे तुकडे = एकसारखे शिजणे."],
+tip:"चाकू धारदार ठेवा — बोथट चाकू जास्त घसरतो आणि जास्त धोकादायक असतो."},
+{t:"स्वयंपाकाची तंत्रे",e:"♨️",i:"प्रत्येक पदार्थामागे एक तंत्र असते.",p:[
+"परतणे — कमी तेलात सतत हलवत शिजवणे (कांदा, भाज्या).",
+"उकडणे — पाण्यात/कुकरमध्ये शिजवणे (बटाटे, कडधान्ये).",
+"वाफवणे — झाकण ठेवून वाफेवर शिजवणे (मोदक, ढोकळा, भाज्यांना वाफ).",
+"कोरडे भाजणे — तेलाशिवाय मंद आचेवर (रवा, शेंगदाणे, मसाले).",
+"तळणे — तेल तपासा: पिठाचा छोटा गोळा टाका. लगेच फसफसून वर आला = तयार; तळाशी बसला = थंड; लगेच काळा = जास्त गरम.",
+"शॅलो फ्राय — तव्यावर थोड्या तेलात दोन्ही बाजू भाजणे (फिश फ्राय, कटलेट)."],
+tip:"तळताना कढईत एकावेळी जास्त पदार्थ टाकू नका — तेलाचे तापमान घसरते आणि पदार्थ तेलकट होतो."},
+{t:"सुकी बटाटा भाजी",e:"🥔",i:"पोळी, पुरी, डबा — सगळ्यांसोबत चालणारी भाजी.",sv:3,tm:"२५ मिनिटे",fl:"मध्यम",
+ing:[["बटाटे (मध्यम)",3,"नग"],["तेल",2,"मोठे चमचे"],["मोहरी",0.5,"छोटा चमचा"],["जिरे",0.5,"छोटा चमचा"],["हिंग",1,"चिमूट"],["कढीपत्ता",8,"पाने"],["हिरवी मिरची",2,"नग"],["हळद",0.25,"छोटा चमचा"],["मीठ",0.75,"छोटा चमचा"],["कोथिंबीर",2,"मोठे चमचे"],["लिंबू (ऐच्छिक)",0.5,"नग"]],
+st:[["बटाटे कुकरमध्ये २ शिट्ट्या उकडून घ्या. थंड करून सोला.","सुरी सहज आत जाते",0],
+["बटाट्याच्या मध्यम फोडी करा किंवा हाताने कुस्करा.","",0],
+["कढईत तेल गरम करून मोहरी तडतडवा, मग जिरे, हिंग, कढीपत्ता, मिरची.","मोहरी तडतडली, कढीपत्ता कुरकुरीत",0],
+["हळद घालून लगेच बटाटे आणि मीठ घाला, हलक्या हाताने मिसळा.","सर्व फोडी एकसारख्या पिवळ्या",0],
+["झाकण ठेवून मंद आचेवर ३–४ मिनिटे वाफ द्या.","",240],
+["कोथिंबीर आणि लिंबू घालून वाढा.","",0]],
+mis:["गरम बटाटे लगेच चिरल्यास फोडी तुटतात — थोडे थंड होऊ द्या."],
+tip:"उपवासासाठी: मोहरी-हळद-हिंग न घालता तूप, जिरे, मिरची आणि दाण्याचा कूट वापरा."},
+{t:"उपमा",e:"🥣",i:"१५ मिनिटांचा गरमागरम नाश्ता.",sv:3,tm:"२० मिनिटे",fl:"मंद → मध्यम",
+ing:[["बारीक रवा",1,"कप"],["पाणी",2.5,"कप"],["तेल किंवा तूप",2,"मोठे चमचे"],["मोहरी",0.5,"छोटा चमचा"],["उडीद डाळ",1,"छोटा चमचा"],["कांदा",1,"नग"],["हिरवी मिरची",2,"नग"],["आले (किसलेले)",0.5,"इंच"],["कढीपत्ता",8,"पाने"],["मीठ",0.75,"छोटा चमचा"],["साखर",0.5,"छोटा चमचा"],["ओले खोबरे, कोथिंबीर",2,"मोठे चमचे"]],
+st:[["रवा कोरड्या कढईत मंद आचेवर सतत हलवत भाजा आणि ताटात काढा.","खमंग वास येतो, रंग फक्त किंचित बदलतो",360],
+["पाणी वेगळ्या पातेल्यात उकळत ठेवा.","",0],
+["तेल गरम करून मोहरी, उडीद डाळ, कढीपत्ता, मिरची, आले घाला.","उडीद डाळ सोनेरी",0],
+["कांदा घालून पारदर्शक होईपर्यंत परता.","कांदा मऊ आणि काचेसारखा",180],
+["उकळते पाणी, मीठ, साखर घाला. आच मंद करून एका हाताने रवा हळूहळू सोडत दुसऱ्या हाताने सतत ढवळा.","एकही गुठळी नाही",0],
+["झाकण ठेवून मंद आचेवर ३ मिनिटे वाफ द्या.","रवा सर्व पाणी शोषून फुलला",180],
+["खोबरे-कोथिंबीर घालून गरम वाढा.","",0]],
+mis:["थंड पाणी घातल्यास किंवा रवा एकदम ओतल्यास गुठळ्या होतात.","रवा न भाजल्यास उपमा चिकट होतो."],
+tip:"भाज्या (वाटाणा, गाजर, ढोबळी मिरची) कांद्यासोबत परतून 'व्हेज उपमा' करा."},
+{t:"साजूक तुपातला शिरा",e:"🍮",i:"नैवेद्याचा आणि आनंदाचा गोड पदार्थ.",sv:3,tm:"२० मिनिटे",fl:"मंद",
+ing:[["बारीक रवा",0.5,"कप"],["साजूक तूप",0.25,"कप"],["साखर",0.5,"कप"],["दूध किंवा पाणी",1.25,"कप"],["वेलची पूड",0.25,"छोटा चमचा"],["काजू-बेदाणे",2,"मोठे चमचे"],["पिकलेले केळे (ऐच्छिक)",1,"नग"]],
+st:[["दूध/पाणी गरम करत ठेवा.","",0],
+["कढईत तूप गरम करून रवा मंद आचेवर सतत हलवत भाजा.","रवा हलका गुलाबी, खमंग वास, तूप वेगळे दिसू लागते",480],
+["काजू-बेदाणे घालून १ मिनिट परता.","",60],
+["गरम दूध हळूहळू ओतत ढवळा — वाफ उसळते, हात दूर ठेवा!","",0],
+["झाकून २ मिनिटे शिजवा.","रवा फुलला, पातळ दूध दिसत नाही",120],
+["साखर (आणि केळ्याचे काप) घालून ढवळा — शिरा आधी सैल होतो, मग पुन्हा घट्ट होतो.","शिरा कढईच्या कडा सोडू लागतो",180],
+["वेलची पूड घालून गॅस बंद करा.","",0]],
+mis:["साखर आधी घातल्यास रवा नीट फुलत नाही.","थंड दूध घातल्यास गुठळ्या होतात."],
+tip:"सत्यनारायणाच्या प्रसादासाठी रवा, तूप, साखर समप्रमाणात आणि केळे घालतात."},
+{t:"अंडा भुर्जी",e:"🍳",i:"१० मिनिटांत प्रथिनयुक्त नाश्ता.",sv:2,tm:"१५ मिनिटे",fl:"मध्यम → मंद",
+ing:[["अंडी",4,"नग"],["तेल",1.5,"मोठा चमचा"],["कांदा (बारीक)",1,"नग"],["टोमॅटो (बारीक)",1,"नग"],["हिरवी मिरची",2,"नग"],["हळद",0.25,"छोटा चमचा"],["लाल तिखट",0.5,"छोटा चमचा"],["मीठ",0.5,"छोटा चमचा"],["कोथिंबीर",2,"मोठे चमचे"]],
+st:[["अंडी वेगळ्या वाटीत एकेक फोडा (खराब अंडे लगेच कळते), मग वाडग्यात मीठ घालून फेटा.","कवचाचा तुकडा आत नाही",0],
+["तेलात कांदा-मिरची गुलाबी होईपर्यंत परता.","कांदा गुलाबी",180],
+["टोमॅटो, हळद, तिखट घालून टोमॅटो मऊ होईपर्यंत शिजवा.","तेल कडेने सुटू लागते",180],
+["आच मंद करून अंडी ओता; १०–१५ सेकंद थांबून मग हलवत चुरा करा.","",15],
+["अंडी पूर्ण शिजेपर्यंत परता.","मऊ पण घट्ट दाणेदार; पाणीदार-पारदर्शक भाग नाही",120],
+["कोथिंबीर घालून पाव किंवा पोळीसोबत वाढा.","",0]],
+mis:["अर्धवट कच्ची अंडी खाणे सुरक्षित नाही — पूर्ण शिजवा.","मोठ्या आचेवर अंडी रबरासारखी कडक होतात."],
+tip:"अंडी फोडल्यानंतर हात साबणाने धुवा."}],
+q:[["फोडणीत हळद शेवटी का घालतात?",["रंग जाण्यासाठी","ती लवकर करपते म्हणून","तेल थंड करण्यासाठी","मोहरी वाचवण्यासाठी"],1,"हळद गरम तेलात काही सेकंदांत करपून कडवट होते."],
+["तेल फोडणीसाठी तयार आहे हे कसे ओळखाल?",["धूर येईपर्यंत थांबून","टाकलेला मोहरीचा दाणा लगेच तडतडला तर","तेल काळे झाले तर","५ मिनिटांनी आपोआप"],1,"दाणा लगेच तडतडला = योग्य तापमान; धूर म्हणजे तेल जास्त तापले."],
+["पुढीलपैकी आंबट चव देणारा पदार्थ कोणता?",["गूळ","कोकम","मेथी","मीठ"],1,"कोकम, चिंच, लिंबू, टोमॅटो हे आंबट चवीचे स्रोत."],
+["षड्रसांमध्ये नसलेली चव कोणती?",["तुरट","कडू","उमामी","आंबट"],2,"षड्रस: गोड, आंबट, खारट, तिखट, कडू, तुरट. उमामी ही जपानी संकल्पना."],
+["आमटी आणि मसालेभातासाठी पारंपरिक मसाला?",["गोडा मसाला","मालवणी मसाला","चाट मसाला","सांबार मसाला"],0,"गोडा मसाला सौम्य, सुगंधी — आमटी, मसालेभातासाठी खास."],
+["चिरताना दुसऱ्या हाताची बोटे कशी ठेवावीत?",["सरळ पुढे","आत वळवून ('मांजराचा पंजा')","चाकूच्या खाली","हवेत"],1,"बोटे आत वळवली की पेरे चाकूला मार्गदर्शन करतात, टोके सुरक्षित राहतात."],
+["तळण्याचे तेल तयार आहे — कोणती खूण?",["पिठाचा गोळा तळाशी बसून राहतो","गोळा लगेच फसफसून वर येतो","गोळा लगेच काळा होतो","तेलात काहीच होत नाही"],1,"लगेच वर येणे = योग्य; तळाशी बसणे = थंड; लगेच काळा = जास्त गरम."],
+["उपम्यात गुठळ्या होऊ नयेत म्हणून?",["थंड पाण्यात रवा टाकावा","उकळत्या पाण्यात रवा हळूहळू सोडत सतत ढवळावा","रवा न भाजता वापरावा","झाकण कधीच ठेवू नये"],1,"भाजलेला रवा उकळत्या पाण्यात हळूहळू सोडल्यास प्रत्येक दाणा वेगळा फुलतो."],
+["शिऱ्यात साखर कधी घालावी?",["रवा भाजण्याआधी","दूध घालून रवा फुलल्यानंतर","तुपासोबत सुरुवातीलाच","वाढताना वरून"],1,"साखर आधी घातल्यास रवा पाणी नीट शोषत नाही आणि फुलत नाही."],
+["अंडा भुर्जी शिजली कधी समजायची?",["अंडी ओतल्याबरोबर","पाणीदार-पारदर्शक भाग उरला नाही तेव्हा","फक्त रंग पिवळा झाला तेव्हा","१० सेकंदांनी"],1,"अर्धवट कच्चे अंडे सुरक्षित नसते; पूर्ण घट्ट होईपर्यंत शिजवा."]]},
+
+{mr:"तज्ञ",en:"Specialist",em:"👩‍🍳",c:"#e0590c",sub:"महाराष्ट्रीय खासियत",ls:[
+{t:"महाराष्ट्राची प्रादेशिक चव",e:"🗺️",i:"एका राज्यात किती चवी!",p:[
+"कोकण / मालवणी — नारळ, कोकम, तांदूळ, मासे; सोलकढी, माशाचे कालवण, घावन.",
+"कोल्हापूर — झणझणीत तांबडा-पांढरा रस्सा, मिसळ, कोल्हापुरी चटणी.",
+"पुणे / देश — पिठलं-भाकरी, पुरणपोळी, मसालेभात, बाकरवडी.",
+"विदर्भ — सावजी पद्धतीचे काळ्या मसाल्याचे तिखट रस्से, वडा-भात, पाटवडी.",
+"खान्देश — शेव भाजी, वांग्याचे भरीत, कळण्याची भाकरी.",
+"मराठवाडा — ज्वारी-बाजरीची भाकरी, ठेचा, शेंगदाण्याची चटणी."],
+tip:"प्रत्येक प्रदेशाचा मसाला वेगळा — पदार्थाची 'ओळख' त्याच्या मसाल्यात असते."},
+{t:"गोडी आमटी",e:"🍲",i:"गोड-आंबट-तिखट — अस्सल मराठी आमटी.",sv:4,tm:"२० मिनिटे (शिजलेली डाळ असल्यास)",fl:"मध्यम",
+ing:[["शिजलेली तूरडाळ (½ कप कच्ची)",1,"कप"],["पाणी",2,"कप"],["तेल",1,"मोठा चमचा"],["मोहरी",0.5,"छोटा चमचा"],["जिरे",0.5,"छोटा चमचा"],["हिंग",1,"चिमूट"],["कढीपत्ता",8,"पाने"],["हळद",0.25,"छोटा चमचा"],["लाल तिखट",0.5,"छोटा चमचा"],["गोडा मसाला",1,"छोटा चमचा"],["कोकम (किंवा १ छोटा चमचा चिंच)",3,"नग"],["गूळ",1,"मोठा चमचा"],["मीठ",0.75,"छोटा चमचा"],["कोथिंबीर, ओले खोबरे",1,"मोठा चमचा"]],
+st:[["शिजलेली डाळ घोटून पाणी घालून एकजीव करा.","",0],
+["पातेल्यात तेल गरम करून मोहरी, जिरे, हिंग, कढीपत्ता आणि शेवटी हळद.","मोहरी तडतडली",0],
+["लगेच डाळ ओता. तिखट, गोडा मसाला आणि मीठ घाला.","",0],
+["कोकम आणि गूळ घालून मध्यम आचेवर ८–१० मिनिटे उकळा.","गूळ विरघळला, आमटी किंचित दाट",540],
+["चव घ्या — आंबट कमी तर कोकम, गोड कमी तर गूळ, तिखट कमी तर तिखट वाढवा.","गोड-आंबट-तिखट समतोल",0],
+["खोबरे-कोथिंबीर घालून भातासोबत वाढा.","",0]],
+mis:["कोकम जास्त वेळ ठेवल्यास आमटी फार आंबट होते — चव आल्यावर काढून टाका."],
+tip:"पुरणाच्या डाळीचे पाणी वापरून याच पद्धतीने 'कटाची आमटी' होते."},
+{t:"कांदे-बटाटे पोहे",e:"🟡",i:"सकाळच्या नाश्त्याचा राजा.",sv:3,tm:"२० मिनिटे",fl:"मध्यम",
+ing:[["जाड पोहे",2,"कप"],["कांदा (मोठा)",1,"नग"],["बटाटा (ऐच्छिक)",1,"नग"],["शेंगदाणे",2,"मोठे चमचे"],["तेल",2,"मोठे चमचे"],["मोहरी",0.5,"छोटा चमचा"],["कढीपत्ता",10,"पाने"],["हिरवी मिरची",2,"नग"],["हळद",0.5,"छोटा चमचा"],["मीठ",0.75,"छोटा चमचा"],["साखर",1,"छोटा चमचा"],["लिंबू",0.5,"नग"],["कोथिंबीर",2,"मोठे चमचे"],["ओले खोबरे",2,"मोठे चमचे"]],
+st:[["पोहे चाळणीत घेऊन वाहत्या पाण्याखाली ३०–४० सेकंद धुवा आणि निथळू द्या — भिजत ठेवू नका.","",0],
+["त्यावर मीठ-साखर भुरभुरून हलके मिसळा आणि ५ मिनिटे झाकून ठेवा.","दाबल्यास पोहा मऊ, पण तुटत नाही",300],
+["कढईत तेल गरम करून शेंगदाणे आधी तळा आणि बाजूला काढा.","दाणे कुरकुरीत, लालसर",120],
+["त्याच तेलात मोहरी, कढीपत्ता, मिरची घाला.","मोहरी तडतडली",0],
+["कांदा (आणि बटाट्याच्या बारीक फोडी) घालून परता; बटाटा असल्यास झाकून शिजवा.","कांदा गुलाबी, बटाटा मऊ",300],
+["हळद घालून लगेच पोहे आणि शेंगदाणे घाला, हलक्या हाताने मिसळा.","सर्व पोहे एकसारखे पिवळे",0],
+["पोहे कोरडे वाटले तर हाताने थोडे पाणी शिंपडा. झाकून मंद आचेवर २ मिनिटे वाफ द्या.","",120],
+["लिंबू, कोथिंबीर, खोबरे घालून गरम वाढा.","",0]],
+mis:["जास्त ढवळल्यास पोहे गिचका होतात — हलका हात ठेवा.","पातळ पोहे वापरल्यास लगेच लगदा होतो — 'जाड पोहे'च घ्या."],
+tip:"वरून बारीक शेव घातल्यास इंदुरी-स्टाईल पोहे होतात."},
+{t:"पिठलं",e:"🟠",i:"पावसाळ्यातली, गावाकडची साधी चव.",sv:3,tm:"१५ मिनिटे",fl:"मध्यम → मंद",
+ing:[["बेसन",0.5,"कप"],["पाणी (घट्टसाठी १ कप)",1.5,"कप"],["तेल",2,"मोठे चमचे"],["मोहरी",0.5,"छोटा चमचा"],["जिरे",0.5,"छोटा चमचा"],["हिंग",1,"चिमूट"],["लसूण (ठेचलेला)",6,"पाकळ्या"],["हिरवी मिरची",3,"नग"],["कांदा (ऐच्छिक)",1,"नग"],["कढीपत्ता",8,"पाने"],["हळद",0.25,"छोटा चमचा"],["मीठ",0.75,"छोटा चमचा"],["कोथिंबीर",2,"मोठे चमचे"]],
+st:[["बेसन, पाणी, मीठ आणि हळद रवीने फेटून गुठळ्या नसलेले मिश्रण करा.","मिश्रण गुळगुळीत",0],
+["कढईत तेल गरम करून मोहरी, जिरे, हिंग, कढीपत्ता.","मोहरी तडतडली",0],
+["लसूण, मिरची (आणि कांदा) परता.","लसूण सोनेरी, खमंग वास",120],
+["आच मध्यम ठेवून बेसनाचे मिश्रण ओता आणि सतत ढवळा.","",0],
+["मिश्रण दाट होऊ लागले की आच मंद करा, झाकून ५–७ मिनिटे शिजवा; मधे ढवळा.","कच्च्या बेसनाचा वास गेला, चकाकी आली, कडेने तेल सुटले",360],
+["कोथिंबीर घालून भाकरीसोबत गरम वाढा.","",0]],
+mis:["कोरडे बेसन थेट फोडणीत टाकल्यास गुठळ्या होतात.","कमी शिजवल्यास कच्च्या बेसनाची चव राहते."],
+tip:"पातळ पिठलं भातासोबत, घट्ट (कोरडे) पिठलं भाकरीसोबत छान लागते."},
+{t:"ज्वारीची भाकरी",e:"🫓",i:"ग्लुटेन-मुक्त, पौष्टिक — थापण्याची कला.",sv:3,tm:"३० मिनिटे (६ भाकरी)",fl:"मध्यम-मोठी",
+ing:[["ज्वारीचे पीठ (ताजे दळलेले उत्तम)",2,"कप"],["कोमट पाणी",0,"गरजेनुसार"],["मीठ",1,"चिमूट"],["थापताना कोरडे पीठ",0.25,"कप"]],
+st:[["एका वेळी फक्त एका भाकरीएवढे पीठ (सुमारे ⅓ कप) परातीत घ्या.","",0],
+["थोडे कोमट पाणी घालून तळहाताच्या टाचेने ३–४ मिनिटे घासत मळा.","पीठ मऊ; गोळा केल्यास कडा तडकत नाहीत",180],
+["परातीत कोरडे पीठ भुरभुरून गोळा ठेवा. एका हाताने दाबत, दुसऱ्याने गोल फिरवत थापा.","सुमारे ७–८ इंच, सगळीकडे एकसारखी जाडी",0],
+["तवा मध्यम-मोठ्या आचेवर गरम करा. भाकरी हलक्या हाताने उचलून वरची बाजू खाली करून तव्यावर टाका.","",0],
+["लगेच वरच्या बाजूला ओल्या हाताने पाणी फिरवा.","",0],
+["पाणी सुकले की उलटा आणि दुसरी बाजू १ मिनिट भाजा.","खालच्या बाजूला तपकिरी ठिपके",60],
+["चिमट्याने उचलून थेट ज्योतीवर किंवा तव्यावर कपड्याने दाबत फुगवा.","भाकरी फुगून पापुद्रा सुटला",0],
+["पुढच्या भाकरीसाठी पीठ पुन्हा नवीन मळा.","",0]],
+mis:["सगळे पीठ एकदम मळल्यास ते सुकते आणि भाकरी तुटते — ज्वारीत ग्लुटेन नसते.","पीठ जुने असल्यास भाकरी तुटते — ताजे पीठ वापरा."],
+tip:"हीच पद्धत बाजरी आणि नाचणीच्या भाकरीला लागू — बाजरीसाठी पाणी थोडे गरम घ्या."},
+{t:"झणझणीत मिसळ",e:"🌶️",i:"पुणे-कोल्हापूर-नाशिकची शान.",sv:4,tm:"मोड: १–२ दिवस • स्वयंपाक: ४५ मिनिटे",fl:"मध्यम",
+ing:[["मटकी (कच्ची)",1,"कप"],["कांदे",3,"नग"],["टोमॅटो",2,"नग"],["सुके खोबरे (किसलेले)",0.25,"कप"],["आले-लसूण पेस्ट",1,"मोठा चमचा"],["तेल",5,"मोठे चमचे"],["मोहरी",0.5,"छोटा चमचा"],["जिरे",0.5,"छोटा चमचा"],["हिंग",1,"चिमूट"],["कढीपत्ता",10,"पाने"],["हळद",0.5,"छोटा चमचा"],["कांदा-लसूण / काळा मसाला",3,"मोठे चमचे"],["लाल तिखट",1,"छोटा चमचा"],["गरम मसाला",0.5,"छोटा चमचा"],["मीठ",1.5,"छोटे चमचे"],["फरसाण",2,"कप"],["पाव",8,"नग"],["लिंबू",1,"नग"],["कोथिंबीर",0.25,"कप"]],
+st:[["मोड: मटकी धुवून ८ तास भिजवा. पाणी काढून ओल्या सुती कपड्यात बांधून उबदार जागी १२–२४ तास ठेवा.","छोटे पांढरे मोड आले",0],
+["उसळ: कुकरमध्ये मटकी, थोडी हळद, मीठ आणि मटकी बुडेल इतके पाणी घालून १ शिट्टी — जास्त शिजवू नका.","दाणे शिजले पण अख्खे",0],
+["कढईत २ मोठे चमचे तेल गरम करून मोहरी, जिरे, हिंग, कढीपत्ता. १ बारीक कांदा व १ टोमॅटो परता, १ मोठा चमचा मसाला घालून मटकी मिसळा; ५ मिनिटे शिजवा.","उसळ सुकी-सरसरीत",300],
+["कट-वाटण: १ कांदा उभा चिरून आणि सुके खोबरे थोड्या तेलात लालसर भाजा. उरलेल्या टोमॅटोसोबत थोडे पाणी घालून बारीक वाटा.","कांदा-खोबरे गडद तपकिरी, जळलेले नाही",480],
+["उरलेले तेल गरम करा, आले-लसूण पेस्ट परता, मग उरलेला मसाला व तिखट घालून लगेच वाटण घाला.","मसाला करपला नाही",0],
+["वाटण तेल सुटेपर्यंत परता, मग ३–४ कप गरम पाणी, मीठ, गरम मसाला घालून १०–१२ मिनिटे उकळा.","वर लाल तेलाचा तवंग (तर्री) आला",660],
+["वाढताना: वाटीत उसळ, वर फरसाण, बारीक कांदा, कोथिंबीर; कट वेगळ्या वाटीत; लिंबू आणि पावासोबत.","",0]],
+mis:["मसाला थेट गरम तेलात जास्त वेळ ठेवल्यास करपतो — लगेच वाटण घाला.","फरसाण आधीच घातल्यास मऊ पडते — वाढतानाच घाला."],
+tip:"तिखटपणा प्रत्येकाला हवा तसा मिळावा म्हणून कट नेहमी वेगळ्या वाटीत द्या."},
+{t:"पुरणपोळी",e:"🥮",i:"सणासुदीचा गोड मुकुटमणी.",sv:4,tm:"भिजवणे २ तास + स्वयंपाक २ तास (८ पोळ्या)",fl:"मंद-मध्यम",
+ing:[["हरभरा (चणा) डाळ",1,"कप"],["गूळ (किसलेला)",1,"कप"],["वेलची पूड",0.5,"छोटा चमचा"],["जायफळ पूड",1,"चिमूट"],["गव्हाचे बारीक पीठ",1,"कप"],["मैदा",0.5,"कप"],["हळद",1,"चिमूट"],["मीठ",1,"चिमूट"],["तेल (कणकेसाठी)",0.25,"कप"],["लाटताना तांदळाचे पीठ",0.25,"कप"],["साजूक तूप",0,"वाढताना"]],
+st:[["कणिक: पीठ, मैदा, हळद, मीठ एकत्र करून पाणी घालत खूप सैल मळा. वर तेल ओतून झाकून किमान १ तास ठेवा.","कणिक ओढल्यास तुटत नाही, ताणली जाते",3600],
+["डाळ धुवून २ तास भिजवा. कुकरमध्ये डाळ बुडून १ इंच वर पाणी घालून ३–४ शिट्ट्या.","डाळ बोटाने दाबल्यास पूर्ण मऊ",0],
+["डाळ चाळणीत निथळा. ते पाणी कटाच्या आमटीसाठी ठेवा.","",0],
+["जाड बुडाच्या कढईत डाळ व गूळ मंद-मध्यम आचेवर ढवळत शिजवा — गूळ वितळून आधी मिश्रण पातळ होईल.","",0],
+["मिश्रण घट्ट होईपर्यंत सतत ढवळत राहा.","मध्यभागी उलथने उभे राहते",1080],
+["वेलची-जायफळ घालून गरम असतानाच पुरणयंत्रातून किंवा मिक्सरमध्ये वाटा. पूर्ण थंड होऊ द्या.","थंड झाल्यावर घट्ट गोळा होतो",0],
+["कणकेचा लिंबाएवढा गोळा वाटीसारखा पसरा, त्याच्या २–३ पट पुरणाचा गोळा भरून तोंड बंद करा.","",0],
+["तांदळाच्या पिठावर हलक्या हाताने लाटा — पुरण बाहेर येऊ देऊ नका.","पातळ, ७–८ इंच; पुरण सगळीकडे पसरले",0],
+["मध्यम आचेवर तव्यावर दोन्ही बाजू भाजा.","दोन्ही बाजूंना सोनेरी-तपकिरी ठिपके",120],
+["गरम पोळीवर साजूक तूप घालून (कटाच्या आमटीसोबत) वाढा.","",0]],
+mis:["गरम पुरण भरल्यास पोळी फाटते.","कणिक घट्ट असल्यास लाटताना पुरण बाहेर येते.","पुरण पातळ राहिल्यास पोळी लाटताच येत नाही."],
+tip:"पुरणयंत्र नसेल तर मिक्सरमध्ये थोडे-थोडे वाटा — पाणी घालू नका."},
+{t:"साबुदाणा खिचडी",e:"🤍",i:"उपवासाची लाडकी — मोकळी, न चिकटणारी.",sv:2,tm:"भिजवणे ५–६ तास + १५ मिनिटे",fl:"मध्यम → मंद",
+ing:[["साबुदाणा",1,"कप"],["शेंगदाण्याचा कूट",0.5,"कप"],["उकडलेला बटाटा",1,"नग"],["तूप किंवा तेल",2,"मोठे चमचे"],["जिरे",1,"छोटा चमचा"],["हिरवी मिरची",2,"नग"],["मीठ (उपवासाचे/सैंधव)",0.75,"छोटा चमचा"],["साखर",1,"छोटा चमचा"],["लिंबू",0.5,"नग"],["कोथिंबीर",2,"मोठे चमचे"]],
+st:[["साबुदाणा पाणी स्वच्छ होईपर्यंत २–३ वेळा धुवा. साबुदाण्याच्या पातळीच्या किंचित खाली पाणी ठेवून ५–६ तास भिजवा.","दाबल्यास दाणा सहज चपटा होतो, मध्ये कडक पांढरा भाग नाही",0],
+["भिजलेल्या साबुदाण्यात दाण्याचा कूट, मीठ, साखर हलक्या हाताने मिसळा.","दाणे मोकळे",0],
+["तूप गरम करून जिरे, मिरची आणि बटाट्याच्या फोडी परता.","",120],
+["साबुदाणा घालून मध्यम आचेवर हलक्या हाताने परता.","",0],
+["झाकून मंद आचेवर २–३ मिनिटे शिजवा; मधे ढवळा.","दाणे पारदर्शक झाले",180],
+["लिंबू, कोथिंबीर घालून लगेच वाढा.","",0]],
+mis:["जास्त पाण्यात भिजवल्यास खिचडी चिकट होते.","जास्त वेळ शिजवल्यास गोळा होतो — पारदर्शक होताच गॅस बंद."],
+tip:"उपवासाला कोथिंबीर, हळद, मोहरी चालतात का हे घरच्या पद्धतीनुसार ठरवा."},
+{t:"मालवणी फिश फ्राय",e:"🐟",i:"कोकणची कुरकुरीत शान — मासे हाताळण्याचे नियम शिका.",sv:2,tm:"४० मिनिटे (मुरवणे धरून)",fl:"मध्यम",
+ing:[["सुरमई / पापलेटचे तुकडे",4,"नग"],["हळद",0.5,"छोटा चमचा"],["मालवणी मसाला",2,"छोटे चमचे"],["आले-लसूण पेस्ट",1,"छोटा चमचा"],["लिंबू",0.5,"नग"],["मीठ",0.5,"छोटा चमचा"],["बारीक रवा",0.25,"कप"],["तांदळाचे पीठ",2,"मोठे चमचे"],["तेल",4,"मोठे चमचे"]],
+st:[["ताजा मासा निवडा: डोळे चमकदार, कल्ले लाल, मांस दाबल्यास परत वर येते. खवले-आतडे काढलेले तुकडे थंड पाण्यात २–३ वेळा धुवा.","तुकडे स्वच्छ, उग्र वास नाही",0],
+["तुकड्यांना हळद, मीठ, लिंबू लावून १० मिनिटे ठेवा.","",600],
+["मसाला व आले-लसूण पेस्ट लावून अजून २० मिनिटे फ्रिजमध्ये मुरवा.","",1200],
+["रवा आणि तांदळाचे पीठ मिसळून त्यात तुकडे दोन्ही बाजूंनी घोळवा.","",0],
+["तव्यावर तेल मध्यम आचेवर गरम करून तुकडे ठेवा आणि ३–४ मिनिटे न हलवता भाजा.","खालची बाजू कुरकुरीत सोनेरी",210],
+["हलक्या हाताने उलटा, दुसरी बाजू ३–४ मिनिटे भाजा.","",210],
+["शिजल्याची खात्री: जाड भागात काटा घालून पाहा.","आतून पांढरे-अपारदर्शक, पापुद्रे सहज सुटतात",0],
+["लिंबू आणि कांद्यासोबत गरम वाढा.","",0]],
+mis:["सारखे उलटल्यास कोटिंग निघून जाते.","कच्च्या माशाचा बोर्ड-चाकू भाज्यांसाठी वापरू नका."],
+tip:"कच्चा मासा हाताळल्यानंतर हात, बोर्ड आणि चाकू साबणाने धुवा."}],
+q:[["कांदे पोहे करताना पोहे कसे घ्यावेत?",["रात्रभर भिजवावे","फक्त धुवून निथळावे","उकळावे","तळावे"],1,"भिजत ठेवल्यास पोहे गिचका होतात; धुतल्यावरचा ओलावा पुरेसा असतो."],
+["पोह्यात शेंगदाणे कधी घालावेत?",["शेवटी कच्चे","आधी तेलात वेगळे तळून","पोह्यासोबत भिजवून","कांद्यासोबत"],1,"दाण्यांना कुरकुरीत व्हायला वेळ लागतो; आधी तळल्यास मोहरी करपत नाही."],
+["पिठल्यात गुठळ्या होऊ नयेत म्हणून?",["बेसन आधी पाण्यात फेटून, सतत ढवळत ओतावे","कोरडे बेसन थेट फोडणीत टाकावे","मोठ्या आचेवर ठेवावे","झाकण कधीच ठेवू नये"],0,"आधी फेटलेले मिश्रण आणि सतत ढवळणे — गुठळ्या नाहीत."],
+["भाकरीचे सगळे पीठ एकदम का मळत नाहीत?",["वेळ वाचवण्यासाठी","ज्वारीत ग्लुटेन नसल्याने पीठ सुकून भाकरी तुटते","पीठ महाग असते","रंग बदलतो"],1,"ग्लुटेन नसल्याने ज्वारीचे पीठ लवकर कोरडे होते — प्रत्येक भाकरीसाठी ताजे मळा."],
+["मिसळीसाठी मुख्य कडधान्य कोणते?",["मूग","मटकी","राजमा","चवळी"],1,"मोड आलेली मटकी ही मिसळीची पारंपरिक उसळ."],
+["मिसळीचा कट तयार झाल्याची खूण?",["पाणी पारदर्शक होते","वर लाल तेलाचा तवंग (तर्री) येतो","फेस येतो","रंग पिवळा होतो"],1,"वाटण नीट परतून उकळले की तेल वेगळे होऊन वर येते."],
+["पुरण तयार झाल्याची खूण?",["रंग काळा होणे","मध्यभागी उलथने उभे राहणे","पाणी सुटणे","फेस येणे"],1,"उलथने उभे राहिले म्हणजे पुरण पुरेसे घट्ट झाले."],
+["पुरणपोळी लाटताना फाटू नये म्हणून?",["गरम पुरण भरावे","पुरण पूर्ण थंड, कणिक सैल ठेवावी","कणिक घट्ट मळावी","पुरण पातळ ठेवावे"],1,"थंड घट्ट पुरण आणि ताणली जाणारी सैल कणिक — पोळी फाटत नाही."],
+["साबुदाणा खिचडीत दाणे मोकळे राहण्यासाठी?",["जास्त पाण्यात भिजवावा","भिजल्यावर दाण्याचा कूट मिसळावा","१५ मिनिटे शिजवावा","दुधात भिजवावा"],1,"कूट दाण्यांवरील ओलावा शोषून त्यांना एकमेकांना चिकटू देत नाही."],
+["मासा पूर्ण शिजला हे कसे ओळखाल?",["बाहेरून लाल झाला","आतून पांढरा-अपारदर्शक, पापुद्रे सहज सुटतात","५ मिनिटे झाली","तेल उडणे थांबले"],1,"जाड भागात पारदर्शकता नसणे ही सुरक्षितपणे शिजल्याची खूण."]]},
+
+{mr:"सल्लागार",en:"Consultant",em:"📋",c:"#c2255c",sub:"नियोजन, आहार आणि साठवण",ls:[
+{t:"पारंपरिक मराठी थाळी",e:"🍽️",i:"ताट वाढण्यालाही शास्त्र आहे!",p:[
+"ताटात डावीकडे मीठ, लिंबू, चटणी, कोशिंबीर.","उजवीकडे भाज्या, उसळ, आमटी.","मध्यभागी पोळी/भाकरी आणि भात.",
+"थाळीत सहाही चवी असाव्यात — गोड पदार्थ, आंबट आमटी, तिखट चटणी.","एक कोरडी आणि एक रस्सा भाजी असा समतोल ठेवा."],
+tip:"रंगांचा विचार करा — हिरवी भाजी, पिवळे वरण, लाल चटणी — ताट आकर्षक दिसते."},
+{t:"पोषण संतुलन",e:"🥗",i:"चविष्ट आणि आरोग्यदायी — दोन्ही एकत्र.",p:[
+"ताटाचा अर्धा भाग भाज्या आणि कोशिंबीर.","पाव भाग धान्य — पोळी, भाकरी, भात.","पाव भाग प्रथिने — डाळ, उसळ, दही, अंडी, मासे.",
+"ज्वारी, बाजरी, नाचणी अशी भरड धान्ये आठवड्यातून काही वेळा वापरा.","तळलेले आणि गोड पदार्थ अधूनमधूनच; पाणी पुरेसे प्या."],
+tip:"मोड आलेली कडधान्ये प्रथिनांचा स्वस्त आणि उत्तम स्रोत आहेत."},
+{t:"विशेष आहार आणि अॅलर्जी",e:"👵",i:"प्रत्येक जेवणाऱ्याचा विचार करणारा स्वयंपाक.",p:[
+"लहान मुले — कमी तिखट, मऊ, रंगीत पदार्थ. १ वर्षाखालील बाळाला मध देऊ नका; मीठ-साखर अगदी कमी.",
+"वृद्ध — मऊ, पचायला हलके, पुरेशी प्रथिने (डाळ, दही) आणि पाणी.",
+"मधुमेह असलेल्यांसाठी — भाज्या, डाळी, भरड धान्ये जास्त; साखर, मैदा, गोड पदार्थ कमी; भात एकावेळी कमी. आहार डॉक्टर/आहारतज्ञांच्या सल्ल्याने ठरवा.",
+"सामान्य अॅलर्जी — शेंगदाणे, दूध, अंडी, गहू, मासे/कोळंबी, तीळ, सोया.",
+"पाहुण्यांना आधी विचारा. अॅलर्जी असल्यास त्यांचे अन्न आधी, वेगळ्या भांड्या-चमच्यांनी करा.",
+"श्वास घ्यायला त्रास, ओठ-चेहरा सुजणे दिसल्यास तात्काळ वैद्यकीय मदत घ्या."],
+tip:"'थोडंसं चालेल' असे अॅलर्जीबाबत कधीच गृहीत धरू नका."},
+{t:"साहित्य निवड, हंगाम आणि पर्याय",e:"🧺",i:"चांगले साहित्य = अर्धी चव तिथेच!",p:[
+"ताज्या भाज्या — टवटवीत, कडक, चमकदार; पालेभाज्यांना पिवळी पाने नकोत; टोमॅटो लाल पण घट्ट.",
+"हिवाळा — पालेभाज्या, गाजर, वाटाणा, हरभरा, मुळा. उन्हाळा — कैरी, काकडी, दुधी, कलिंगड. पावसाळा — रानभाज्या (नीट धुवून).",
+"हंगामी भाज्या स्वस्त, ताज्या आणि जास्त चविष्ट असतात.",
+"पर्याय: कोकम नसेल → चिंच किंवा लिंबू; दही नसेल → ताक/लिंबू; गुळाऐवजी साखर (थोडी कमी).",
+"ओल्या खोबऱ्याऐवजी सुके खोबरे (प्रमाण थोडे कमी); शेंगदाणा तेलाऐवजी कोणतेही तटस्थ तेल."],
+tip:"पॅकबंद वस्तूंवर 'वापरण्याची अंतिम तारीख' नेहमी तपासा."},
+{t:"आठवड्याचा मेनू आणि बजेट",e:"📅",i:"नियोजन केले तर वेळ आणि पैसा दोन्ही वाचतात.",p:[
+"रविवारी आठवड्याचा मेनू ठरवा आणि त्यानुसार खरेदीची यादी करा (ॲपमधील 🛒 यादी वापरा!).",
+"एका तयारीचे दोन उपयोग — आज उसळ, उद्या त्याचीच मिसळ; उरलेल्या वरणाचे धिरडे.",
+"कडधान्ये आदल्या रात्री भिजवण्याचे नियोजन करा.",
+"डाळी, तांदूळ, पीठ घाऊक घेतल्यास खर्च कमी होतो.",
+"रोज एक हिरवी भाजी, एक डाळ/उसळ आणि आठवड्यात २–३ वेळा भरड धान्य."],
+tip:"फ्रिजवर मेनूची यादी लावा — 'आज काय करू?' हा प्रश्नच संपतो."},
+{t:"साठवण आणि उरलेले अन्न",e:"🧊",i:"अन्न वाया न घालवणे हे खरे कौशल्य.",p:[
+"शिजवलेले अन्न थोडे थंड करून २ तासांच्या आत फ्रिजमध्ये ठेवा.","फ्रिजमधील शिजवलेले अन्न साधारण २–३ दिवसांत संपवा.",
+"पुन्हा गरम करताना सगळीकडे वाफाळेपर्यंत गरम करा; एकच अन्न वारंवार गरम करू नका.",
+"उरलेल्या भाताचा फोडणीचा भात, पोळीचा कुस्करा, वरणाचे धिरडे करा.","'आधी आलेले, आधी वापरा' — जुना माल पुढे ठेवा."],
+tip:"डब्यांवर तारीख लिहिण्याची सवय लावा."},
+{t:"लोणचं, मसाले आणि टिकाऊ पदार्थ",e:"🫙",i:"वर्षभर टिकणारी चव — कोरडेपणा हाच नियम.",p:[
+"कैरी/लिंबू, बरणी आणि चमचा पूर्ण कोरडे हवेत — थोडासा ओलावाही बुरशी आणतो.",
+"मीठ, तेल आणि आंबटपणा हे नैसर्गिक संरक्षक; लोणच्यावर तेलाचा थर ठेवा.",
+"लोणच्यात कधीही ओला चमचा घालू नका.",
+"बुरशी दिसल्यास फक्त वरचा भाग काढू नका — पूर्ण बरणी टाकून द्या.",
+"मसाले लहान प्रमाणात दळा, हवाबंद काचेच्या बरणीत अंधाऱ्या जागी ठेवा आणि काही महिन्यांत वापरा.",
+"पापड, कुरडया, सांडगे कडक उन्हात पूर्ण कोरडे होईपर्यंत वाळवा."],
+tip:"बरणीवर बनवल्याची तारीख आणि पदार्थाचे नाव लिहा."},
+{t:"उकडीचे मोदक",e:"🥟",i:"गणपती बाप्पाचा आवडता नैवेद्य.",sv:4,tm:"१ तास (सुमारे १२ मोदक)",fl:"मंद + वाफ",
+ing:[["तांदळाचे बारीक पीठ",1,"कप"],["पाणी",1,"कप"],["तूप",1,"छोटा चमचा"],["मीठ",1,"चिमूट"],["ओले खोबरे (खवलेले)",1,"कप"],["गूळ (किसलेला)",0.75,"कप"],["वेलची पूड",0.5,"छोटा चमचा"],["खसखस (भाजलेली, ऐच्छिक)",1,"छोटा चमचा"],["साजूक तूप",0,"वाढताना"]],
+st:[["सारण: कढईत खोबरे आणि गूळ मंद आचेवर ढवळत शिजवा.","गूळ वितळून मिश्रण ओलसर-मोकळे",480],
+["वेलची (आणि खसखस) घालून सारण थंड करा.","",0],
+["उकड: पातेल्यात पाणी, तूप, मीठ उकळवा. आच बंद करून पीठ एकदम घाला आणि लाटण्याच्या दांड्याने ढवळा.","",0],
+["झाकण ठेवून ५ मिनिटे वाफ मुरू द्या.","",300],
+["परातीत काढून हाताला पाणी-तूप लावून गरम असतानाच मऊ मळा; झाकून ठेवा.","उकड मऊ, गुळगुळीत, भेगा नाहीत",180],
+["लिंबाएवढा गोळा वाटीसारखा पातळ करा आणि कडांना बोटांनी ७–९ चुण्या (पाकळ्या) घाला.","",0],
+["मध्ये सारण भरून चुण्या वर एकत्र करा आणि टोक बंद करा.","",0],
+["मोदकपात्रात/चाळणीवर हळदीचे किंवा केळीचे पान ठेवून मोदक ठेवा, १०–१२ मिनिटे वाफवा.","मोदक चकचकीत, बोटाला चिकटत नाही",660],
+["गरम मोदकावर साजूक तूप घालून वाढा.","",0]],
+mis:["उकड थंड किंवा उघडी राहिल्यास भेगा पडतात.","सारण ओलसर राहिल्यास मोदक फुटतात."],
+tip:"सुरुवातीला चुण्या जमत नसतील तर साच्याचा वापर करा."}],
+q:[["पारंपरिक थाळीत कोशिंबीर कुठे वाढतात?",["उजवीकडे","डावीकडे","मध्यभागी","ताटाबाहेर"],1,"डावीकडे मीठ, लिंबू, चटणी, कोशिंबीर; उजवीकडे भाज्या, आमटी."],
+["संतुलित ताटाचा अर्धा भाग कशाचा असावा?",["भात","भाज्या व कोशिंबीर","गोड पदार्थ","तळलेले पदार्थ"],1,"अर्धे ताट भाज्या, पाव धान्य, पाव प्रथिने."],
+["१ वर्षाखालील बाळाला काय देऊ नये?",["वरणाचे पाणी","मध","मऊ भात","उकडलेली भाजी"],1,"१ वर्षाखालील बाळांसाठी मध सुरक्षित मानला जात नाही."],
+["पाहुण्याला शेंगदाण्याची अॅलर्जी आहे — योग्य काय?",["थोडे दाणे चालतील","दाणे नसलेला पदार्थ, वेगळी भांडी-चमचे","फक्त वरचे दाणे काढावे","सांगायची गरज नाही"],1,"अगदी थोडा अंशही धोकादायक असू शकतो — भांडीही वेगळी."],
+["ताजा टोमॅटो कसा ओळखाल?",["मऊ, सुरकुतलेला","लाल, चमकदार आणि घट्ट","काळे डाग असलेला","चिरलेला"],1,"घट्ट आणि चमकदार साल म्हणजे ताजेपणा."],
+["कोकम नसल्यास पर्याय?",["साखर","चिंच किंवा लिंबू","मीठ","हळद"],1,"दोन्ही आंबटपणा देतात."],
+["शिजवलेले अन्न फ्रिजमध्ये साधारण किती दिवसांत संपवावे?",["२–३ दिवस","१० दिवस","एक महिना","कधीही"],0,"२–३ दिवसांनंतर चव आणि सुरक्षितता कमी होते."],
+["लोणच्याच्या बरणीत बुरशी दिसली तर?",["वरचा भाग काढून बाकी वापरावे","पूर्ण लोणचे टाकून द्यावे","उन्हात ठेवावे","तेल वाढवावे"],1,"बुरशीचे धागे आत पसरलेले असू शकतात — संपूर्ण टाकून द्या."],
+["मोदकाची उकड भेगाळू नये म्हणून?",["थंड झाल्यावर मळावी","गरम असतानाच मळून झाकून ठेवावी","जास्त पीठ घालावे","पाण्याशिवाय करावी"],1,"गरम उकड मऊ मळली जाते; उघडी राहिल्यास सुकून भेगा पडतात."]]},
+
+{mr:"सोल्युशन आर्किटेक्ट",en:"Solution Architect",em:"🏛️",c:"#6741d9",sub:"स्वयंपाकाचा शिल्पकार",ls:[
+{t:"मोठ्या प्रमाणात स्वयंपाक",e:"👨‍👩‍👧‍👦",i:"४ जणांची रेसिपी ४० जणांसाठी कशी?",p:[
+"धान्य, डाळ, भाज्या सरळ पटीत वाढवा (४ → ४० म्हणजे १० पट).",
+"मीठ, तिखट, मसाले मात्र आधी सुमारे ७०–८०% घाला, मग चव घेऊन वाढवा.",
+"शिजण्याचा वेळ सरळ पटीत वाढत नाही; मोठ्या भांड्याला उष्णता पसरायला वेळ लागतो — जाड, रुंद भांडी वापरा.",
+"दर माणशी अंदाजे (कच्चे): तांदूळ ७०–८० ग्रॅम, डाळ ३०–४० ग्रॅम, भाजी १००–१२५ ग्रॅम, पोळ्या २–३, गोड ७५–१०० ग्रॅम.",
+"मुले, वयस्कर, जेवणाची वेळ यानुसार प्रमाण बदला आणि एकूण १०% जास्त धरा.",
+"चिरणे, वाटणे, भिजवणे — जास्तीत जास्त काम आदल्या दिवशी."],
+tip:"मोठ्या स्वयंपाकाचा पाया — 'मिझ ऑं प्लास' (Mise en place): सर्व साहित्य आधी तयार."},
+{t:"प्रति थाळी खर्च आणि घरगुती व्यवसाय",e:"💰",i:"चव विकायची असेल तर गणित पक्के हवे.",p:[
+"सर्व साहित्याची किंमत लिहा — तेल, मसाले, गॅस, पॅकिंग धरून.",
+"प्रति थाळी खर्च = एकूण खर्च ÷ थाळ्यांची संख्या.",
+"उदाहरण: ४० थाळ्यांसाठी साहित्य ₹३,२०० + गॅस-पॅकिंग ₹६०० = ₹३,८०० ÷ ४० = ₹९५ प्रति थाळी.",
+"विक्री किंमत = खर्च + तुमची मेहनत + नफा. रेस्टॉरंटमध्ये साधारणपणे साहित्यखर्च विक्री किमतीच्या सुमारे ३०–३५% ठेवतात.",
+"घरून खाद्यपदार्थ विकायचे असल्यास FSSAI नोंदणी/परवाना आवश्यक असतो.",
+"स्वच्छता, पॅकिंगवर तारीख आणि साहित्याची (अॅलर्जी) माहिती — ग्राहकांचा विश्वास वाढतो."],
+tip:"प्रत्येक ऑर्डरचा खर्च आणि नफा वहीत किंवा ॲपच्या 🛒 यादीसारख्या नोंदीत लिहा."},
+{t:"स्वतःची रेसिपी डिझाइन करा",e:"🧪",i:"आता तुम्ही रेसिपी वाचणारे नाही, बनवणारे!",p:[
+"मूळ पदार्थाचा 'आधार' ओळखा (उदा. पोहे = धान्य + फोडणी + आंबट).","एका वेळी एकच बदल करा — म्हणजे काय परिणाम झाला ते कळते.",
+"फ्युजन कल्पना: थालीपीठ पिझ्झा, मिसळ पास्ता, पुरणपोळी आइसक्रीम.","चव, पोत (कुरकुरीत/मऊ) आणि रंग — तिन्हींमध्ये विरोधाभास ठेवा.",
+"प्रत्येक प्रयोग लिहा: प्रमाण, वेळ, आच, निकाल."],
+tip:"चांगली रेसिपी म्हणजे दुसरे कोणीही ती तशीच पुन्हा बनवू शकेल अशी लिहिलेली — या ॲपमधल्या रेसिपींसारखी!"},
+{t:"सादरीकरण (प्लेटिंग)",e:"🎨",i:"माणूस आधी डोळ्यांनी जेवतो!",p:[
+"पांढरी किंवा साधी ताटली पदार्थाचे रंग उठावदार करते.","विषम संख्येत (३ किंवा ५) तुकडे मांडल्यास नैसर्गिक दिसते.",
+"उंची द्या — भात वाटीत दाबून ताटलीत मध्यभागी उलटा.","सजावट खाण्यायोग्य आणि पदार्थाशी संबंधित असावी (कोथिंबीर, खोबरे, डाळिंब).",
+"वाढण्याआधी ताटलीची कड स्वच्छ पुसा."],
+tip:"एक मुख्य आकर्षण ठेवा; ताटली गच्च भरू नका."},
+{t:"समस्या निवारण",e:"🛠️",i:"चूक सुधारता येणे हेच खरे प्रावीण्य.",p:[
+"मीठ जास्त झाले: प्रमाण वाढवा (अजून भाजी/डाळ घाला) किंवा पाणी, दही घाला.",
+"तिखट जास्त झाले: दही, साय, खोबरे किंवा थोडा गूळ घाला.",
+"रस्सा पातळ झाला: झाकण काढून आटवा किंवा दाण्याचा कूट/भाजलेले बेसन घाला.",
+"रस्सा घट्ट झाला: गरम पाणी घालून एक उकळी काढा (थंड पाणी नको).",
+"करपले: लगेच वरचा भाग दुसऱ्या भांड्यात काढा, तळ खरवडू नका.",
+"आंबट जास्त: चिमूटभर गूळ किंवा थोडे खोबरे घाला."],
+tip:"'चव घ्या, बदला, पुन्हा चव घ्या' — हा तज्ञांचा मूलमंत्र."},
+{t:"स्वयंपाकघर व्यवस्थापन",e:"🗂️",i:"सुसूत्र स्वयंपाकघर = शांत स्वयंपाक.",p:[
+"कामाचा त्रिकोण: फ्रिज – सिंक – गॅस जवळ आणि मोकळे ठेवा.",
+"वेळापत्रक उलट्या क्रमाने: जेवणाच्या वेळेपासून मागे मोजा — जास्त वेळ लागणारे (डाळ, कडधान्य) आधी, ताजे (पोळी, कोशिंबीर) शेवटी.",
+"'साफ करत करत स्वयंपाक' — वाट पाहताना भांडी धुवा, ओटा पुसा.",
+"मोठ्या कार्यक्रमात कामवाटप लिहा: कोण चिरणार, कोण शिजवणार, कोण वाढणार.",
+"नेहमी लागणाऱ्या वस्तूंची चेकलिस्ट ठेवा आणि संपण्याआधी खरेदी करा."],
+tip:"ॲपमधील ⏱ टायमर एकाच वेळी अनेक पदार्थांसाठी वापरा."}],
+q:[["रेसिपी १० पट करताना मसाले कसे घालावेत?",["सरळ १० पट","आधी सुमारे ७०–८०% घालून, चव बघून वाढवावे","अजिबात घालू नयेत","२० पट"],1,"मोठ्या प्रमाणात मसाल्यांचा प्रभाव सरळ पटीत वाढत नाही."],
+["Mise en place म्हणजे काय?",["शेवटची सजावट","सर्व साहित्य आधी तयार ठेवणे","भांडी धुणे","फक्त तळणे"],1,"चिरणे, मोजणे, वाटणे — सुरुवातीपूर्वीच तयार."],
+["४० थाळ्यांसाठी साहित्य ₹३,२०० आणि इतर खर्च ₹६०० — प्रति थाळी खर्च?",["₹८०","₹९५","₹१२०","₹६०"],1,"(३,२०० + ६००) ÷ ४० = ₹९५."],
+["नवीन रेसिपीत बदल करण्याची उत्तम पद्धत?",["सगळे एकदम बदलणे","एका वेळी एकच बदल","काहीच न लिहिणे","फक्त अंदाजाने"],1,"एकच बदल केल्यास परिणाम कशामुळे झाला ते स्पष्ट कळते."],
+["प्लेटिंगमध्ये तुकडे शक्यतो किती संख्येत मांडावेत?",["२ किंवा ४","३ किंवा ५ (विषम)","फक्त १०","कितीही"],1,"विषम संख्या डोळ्याला नैसर्गिक आणि संतुलित वाटते."],
+["तिखट जास्त झाल्यास काय घालावे?",["अजून मिरची","दही, साय किंवा खोबरे","मीठ","हळद"],1,"दुग्धजन्य पदार्थ आणि खोबऱ्यातील स्निग्धता तिखटपणा सौम्य करते."],
+["कामाच्या क्रमात शेवटी काय करावे?",["कडधान्य शिजवणे","डाळ भिजवणे","पोळी व कोशिंबीर","मसाला दळणे"],2,"ताजे-गरम लागणारे पदार्थ शेवटी; जास्त वेळ लागणारे आधी."],
+["घरून खाद्यपदार्थ विकायचे असल्यास कोणती नोंदणी आवश्यक?",["पासपोर्ट","FSSAI नोंदणी/परवाना","वाहन परवाना","कोणतीही नाही"],1,"भारतात लहान घरगुती खाद्य व्यवसायालाही FSSAI नोंदणी लागते."]]}
 ];
-const KEY="mk-cook-v1",PASS=3;
-let S={done:{},best:{}};
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.done)S=s}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const app=document.getElementById('app');
+
+const GL=[["फोडणी / तडका","🔥","गरम तेलात मोहरी, जिरे, हिंग इ. घालून सुगंध काढणे."],["तडतडणे","💥","मोहरी गरम तेलात फुटून आवाज करणे."],["परतणे","🥄","कमी तेलात सतत हलवत शिजवणे."],["गुलाबी होणे","🧅","कांदा परतताना हलका गुलाबी-सोनेरी होणे."],["पारदर्शक होणे","🔍","कांदा/साबुदाणा शिजून काचेसारखा दिसणे."],["खमंग","😋","भाजल्यामुळे येणारा छान, भूक वाढवणारा वास."],["करपणे","⚫","जास्त आचेमुळे जळून कडवट होणे."],["आटवणे","♨️","उकळून पाणी कमी करणे, पदार्थ दाट करणे."],["उकळी काढणे","🫧","पदार्थाला एकदा पूर्ण उकळी येऊ देणे."],["उतू जाणे","🥛","उकळताना दूध/चहा भांड्याबाहेर येणे."],["वाफवणे","☁️","झाकण ठेवून वाफेवर शिजवणे (मोदक, ढोकळा)."],["उकडणे","🥔","पाण्यात किंवा कुकरमध्ये शिजवणे (बटाटे)."],["घोटणे","🌀","शिजलेली डाळ रवी/चमच्याने गुळगुळीत करणे."],["कुस्करणे","✊","हाताने बारीक चुरा करणे."],["निथळणे","🚿","चाळणीत ठेवून पाणी पूर्ण निघू देणे."],["मुरवणे","⏳","मसाला लावून किंवा कणिक झाकून काही वेळ ठेवणे."],["मळणे","👐","पिठात पाणी घालून दाबत-घासत एकजीव करणे."],["लाटणे","🫓","लाटण्याने पोळी पातळ गोल करणे."],["थापणे","🤲","हाताने दाबत भाकरी गोल करणे."],["एकजीव करणे","🔄","सर्व पदार्थ पूर्ण मिसळून एकसारखे करणे."],["भुरभुरणे","🧂","बोटांनी थोडे-थोडे वरून पसरवणे."],["कूट","🥜","भाजलेल्या दाण्यांची जाडसर पूड."],["वाटण","🫙","मसाले/खोबरे वाटून केलेली पेस्ट."],["तवंग / तर्री","🌶️","रस्स्यावर येणारा मसालेदार तेलाचा थर."],["मंद आच","🕯️","सर्वात लहान ज्योत — हळू शिजवण्यासाठी."],["चिमूटभर","🤏","अंगठा व दोन बोटांत मावेल इतके."],["चवीनुसार","👅","आपल्याला हवे तितके — चव घेत घालणे."],["मोड येणे","🌱","भिजवलेल्या कडधान्याला अंकुर फुटणे."]];
+// ===== APP =====
+const A=window.Android||null;
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const MRD='०१२३४५६७८९';
+const mr=n=>String(n).replace(/\d/g,d=>MRD[d]);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cnt=o=>Object.keys(o||{}).length;
+const isRec=l=>!!l.st;
+const LS=id=>{const[i,j]=id.split('-').map(Number);return L[i]&&L[i].ls[j]};
+const NL=L.reduce((a,l)=>a+l.ls.length,0);
+const QW=3,PASS=4,QN=5;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[a[i],a[k]]=[a[k],a[i]]}return a};
+const fmt=x=>{let r=Math.round(x*4)/4;if(r<=0)r=.25;const w=Math.floor(r),f=r-w;return (w?mr(w):'')+({.25:'¼',.5:'½',.75:'¾'}[f]||'')};
+const secL=s=>{const m=Math.floor(s/60),x=s%60;return (m?mr(m)+' मि':'')+(m&&x?' ':'')+(x?mr(x)+' से':'')};
+const today=()=>new Date().toLocaleDateString('en-CA');
+const yday=()=>{const d=new Date();d.setDate(d.getDate()-1);return d.toLocaleDateString('en-CA')};
+
+// ---------- storage ----------
+const KEY='mk-cook-v2';
+const blank=(name,em)=>({name,em,done:{},cooked:{},best:{},xp:0,sk:{last:'',n:0,max:0},fav:{},shop:[],glos:false,shopUsed:false,placed:0,placeDone:false,zoom:1,rem:'',auto:false});
+let DB={cur:'p1',p:{}};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.p&&d.p[d.cur])DB=d}catch(e){}
+if(!DB.p[DB.cur]){DB={cur:'p1',p:{p1:blank('मित्र','🧑‍🍳')}}}
+let S;
+const useProf=k=>{DB.cur=k;S=Object.assign(blank('मित्र','🧑‍🍳'),DB.p[k]);S.sk=Object.assign({last:'',n:0,max:0},S.sk);DB.p[k]=S;applyZoom()};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
+const applyZoom=()=>{document.documentElement.style.fontSize=(16*(S.zoom||1))+'px'};
+useProf(DB.cur);
+
+// ---------- progress ----------
 const passed=i=>(S.best[i]||0)>=PASS;
-const open=i=>i===0||passed(i-1);
-const nDone=i=>L[i].lessons.filter((_,j)=>S.done[i+'-'+j]).length;
-const lvPct=i=>Math.round((nDone(i)+(passed(i)?2:0))/6*100);
-const total=()=>Math.round(L.reduce((a,_,i)=>a+nDone(i)+(passed(i)?2:0),0)/(L.length*6)*100);
-const curLv=()=>{let k=0;while(k<L.length&&passed(k))k++;return k};
-const K="अआइई";
-let quiz=null,resetArm=false;
+const open=i=>i===0||passed(i-1)||i<=S.placed;
+const nDone=i=>L[i].ls.filter((_,j)=>S.done[i+'-'+j]).length;
+const lvPct=i=>Math.round((nDone(i)+(passed(i)?QW:0))/(L[i].ls.length+QW)*100);
+const total=()=>Math.round(L.reduce((a,_,i)=>a+nDone(i)+(passed(i)?QW:0),0)/(NL+L.length*QW)*100);
+const known=()=>{let k=0;while(k<L.length&&passed(k))k++;return Math.max(k,S.placed)};
+const streak=()=>(S.sk.last===today()||S.sk.last===yday())?S.sk.n:0;
+const touch=()=>{const t=today();if(S.sk.last===t)return;S.sk.n=S.sk.last===yday()?S.sk.n+1:1;S.sk.last=t;S.sk.max=Math.max(S.sk.max,S.sk.n)};
 
-function show(html){app.innerHTML='<div class="view">'+html+'</div>';window.scrollTo(0,0);document.getElementById('topPct').textContent=total()+'%'}
+const BG=[
+['first','🌱','पहिले पाऊल','पहिला धडा पूर्ण',()=>cnt(S.done)>=1],
+['ten','📚','अभ्यासू','१० धडे पूर्ण',()=>cnt(S.done)>=10],
+['cook1','🍳','पहिला पदार्थ','कुकिंग मोडमध्ये पहिला पदार्थ',()=>cnt(S.cooked)>=1],
+['cook5','🥘','घरचा आचारी','५ पदार्थ बनवले',()=>cnt(S.cooked)>=5],
+['cook12','👨‍🍳','मास्टर आचारी','१२ पदार्थ बनवले',()=>cnt(S.cooked)>=12],
+['s3','🔥','३ दिवसांची साखळी','सलग ३ दिवस शिकलात',()=>S.sk.max>=3],
+['s7','🏅','७ दिवसांची साखळी','सलग ७ दिवस शिकलात',()=>S.sk.max>=7],
+['gl','📖','शब्दवेडा','शब्दकोश उघडला',()=>S.glos],
+['shop','🛒','नियोजक','खरेदीची यादी बनवली',()=>S.shopUsed],
+['perfect','💯','पैकीच्या पैकी','क्विझमध्ये ५/५',()=>Object.values(S.best).some(v=>v>=5)],
+...L.map((l,i)=>['lv'+i,l.em,l.mr,'पातळी '+mr(i+1)+' क्विझ पास',()=>passed(i)]),
+['all','👑','स्वयंपाक शिल्पकार','सर्व ५ पातळ्या पास',()=>L.every((_,i)=>passed(i))]];
+const earned=()=>BG.filter(b=>b[4]()).map(b=>b[0]);
 
-function home(){
-  const p=total(),k=curLv(),C=2*Math.PI*70;
-  const now=k?L[k-1].em+' '+L[k-1].mr:'🌱 नवशिका';
-  const next=k<L.length?'पुढचे ध्येय: '+L[k].em+' '+L[k].mr:'🏆 सर्व पातळ्या पूर्ण — तुम्ही मास्टर शेफ!';
-  show(`<section class="hero"><div class="in"><div>
-  <h1>मराठीत स्वयंपाक, शून्यापासून शिखरापर्यंत</h1>
-  <p>५ पातळ्या • २० धडे • ५ क्विझ. धडे वाचा, क्विझ पास करा आणि पुढची पातळी उघडा!</p>
-  <div class="badge">तुमची सध्याची पातळी: ${now}</div><p style="margin-top:10px;font-weight:600">${next}</p></div>
-  <div class="ringbox"><svg viewBox="0 0 190 190" aria-hidden="true">
-   <circle cx="95" cy="95" r="70" fill="none" stroke="#ffffff70" stroke-width="14"/>
-   <circle cx="95" cy="95" r="70" fill="none" stroke="#d6331f" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" transform="rotate(-90 95 95)" id="ring" style="transition:stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1)"/>
-   <g fill="none" stroke="#2a1606" stroke-width="3" stroke-linecap="round"><path class="steam" d="M80 70 q-6 -8 0 -16 q6 -8 0 -16"/><path class="steam" d="M95 66 q-6 -8 0 -16 q6 -8 0 -16"/><path class="steam" d="M110 70 q-6 -8 0 -16 q6 -8 0 -16"/></g>
-   <g class="pot"><ellipse cx="95" cy="86" rx="44" ry="8" fill="#5b3214"/><path d="M51 86 q0 38 44 38 q44 0 44 -38z" fill="#2a1606"/><path d="M58 92 q6 22 37 24" stroke="#ffffff40" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="36" y="84" width="16" height="6" rx="3" fill="#2a1606"/><rect x="138" y="84" width="16" height="6" rx="3" fill="#2a1606"/><ellipse cx="95" cy="86" rx="38" ry="5" fill="#f6b400"/></g>
-  </svg><div class="pct">${p}%</div></div></div></section>
-  <div class="wrap"><h2 class="sec">🗺️ तुमचा प्रवास</h2><div class="path">
-  ${L.map((l,i)=>{const o=open(i),pc=lvPct(i);return `<button class="lv" style="--c:${l.c}" data-lv="${i}" ${o?'':'disabled'}>
-   <div class="em">${o?l.em:'🔒'}</div><div><small>पातळी ${i+1} • ${l.en}</small><h3>${l.mr}</h3><small>${l.sub}</small><div class="bar"><i style="width:${pc}%"></i></div></div>
-   <div class="st">${passed(i)?'✅ पूर्ण':o?pc+'%':'आधीची क्विझ पास करा'}</div></button>`}).join('')}
-  </div><button class="reset" id="reset">${resetArm?'⚠️ खात्री आहे? पुन्हा दाबा':'प्रगती पुसून नव्याने सुरू करा'}</button></div>`);
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{const r=document.getElementById('ring');if(r)r.style.strokeDashoffset=C*(1-p/100)}));
-}
+let tq=0;
+function toast(m){const d=Math.max(0,tq-Date.now());tq=Math.max(tq,Date.now())+2600;setTimeout(()=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2400)},d)}
+function award(x,msg){const b=earned();S.xp+=x;touch();save();hdr(true);if(msg)toast(msg);const a=earned();BG.filter(g=>a.includes(g[0])&&!b.includes(g[0])).forEach(g=>{toast('🏆 नवीन बॅज: '+g[1]+' '+g[2]);confetti()})}
+function hdr(b){$('#stk').textContent='🔥 '+mr(streak());$('#xp').textContent='⭐ '+mr(S.xp);if(b){const x=$('#xp');x.classList.remove('bump');void x.offsetWidth;x.classList.add('bump')}}
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const E=['🎉','🌶️','🍅','🥕','⭐','🍋','🧅','🥥'];for(let n=0;n<26;n++){const s=document.createElement('span');s.className='conf';s.textContent=E[n%E.length];s.style.left=Math.random()*100+'vw';s.style.animationDuration=(2+Math.random()*2)+'s';s.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),5000)}}
 
-function level(i){
-  const l=L[i];
-  show(`<div class="wrap" style="--c:${l.c}"><div class="lhead"><div class="big">${l.em}</div><div><h2>${l.mr}</h2><p>पातळी ${i+1} • ${l.sub} • ${lvPct(i)}% पूर्ण</p></div></div>
-  <h2 class="sec">📚 धडे</h2><div class="list">${l.lessons.map((s,j)=>`<button class="ls" data-ls="${i}-${j}"><span class="e">${s.e}</span><span>${j+1}. ${s.t}</span><span class="ok ${S.done[i+'-'+j]?'y':''}">${S.done[i+'-'+j]?'✓':''}</span></button>`).join('')}</div>
-  <h2 class="sec">🧠 पातळी क्विझ</h2><p style="margin:0;color:var(--mute)">५ प्रश्न • पास होण्यासाठी किमान ${PASS} बरोबर ${S.best[i]!=null?'• तुमचा सर्वोत्तम स्कोअर: '+S.best[i]+'/5':''}</p>
-  <button class="btn full" data-qz="${i}">${passed(i)?'🔁 पुन्हा क्विझ द्या':'🚀 क्विझ सुरू करा'}</button>
-  ${nDone(i)<4?'<p style="text-align:center;color:var(--mute);font-size:15px">💡 आधी सर्व धडे वाचल्यास क्विझ सोपी जाईल</p>':''}</div>`);
-}
+// ---------- device helpers ----------
+function speak(t){if(A&&A.ttsOk&&A.ttsOk()){A.speak(t);return}
+ if(!A&&'speechSynthesis' in window){const u=new SpeechSynthesisUtterance(t);u.lang='mr-IN';speechSynthesis.cancel();speechSynthesis.speak(u);return}
+ toast('🔇 मराठी आवाज नाही — फोनच्या सेटिंग्जमध्ये Text-to-Speech मध्ये मराठी (किंवा हिंदी) आवाज डाउनलोड करा')}
+function stopSpeak(){try{if(A&&A.stopSpeak)A.stopSpeak();else if('speechSynthesis' in window)speechSynthesis.cancel()}catch(e){}}
+let WL=null;
+function wake(on){try{if(A&&A.keepOn){A.keepOn(on);return}if(on&&navigator.wakeLock&&!WL)navigator.wakeLock.request('screen').then(l=>WL=l).catch(()=>{});if(!on&&WL){WL.release();WL=null}}catch(e){}}
+function buzz(ms){try{if(A&&A.vibrate)A.vibrate(ms);else if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}}
+function copyT(t){if(A&&A.copy){A.copy(t);toast('📋 कॉपी झाले');return}
+ try{navigator.clipboard.writeText(t).then(()=>toast('📋 कॉपी झाले')).catch(()=>toast('कॉपी करता आले नाही'))}catch(e){toast('कॉपी करता आले नाही')}}
+function share(t){if(A&&A.share){A.share(t);return}if(navigator.share){navigator.share({text:t}).catch(()=>{})}else copyT(t)}
+let AC=null;
+function beep(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();[0,.35,.7].forEach(d=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=880;o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.25,AC.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d+.3);o.start(AC.currentTime+d);o.stop(AC.currentTime+d+.3)})}catch(e){}}
 
-function lesson(i,j){
-  const l=L[i],s=l.lessons[j],d=S.done[i+'-'+j];
-  show(`<div class="wrap lesson" style="--c:${l.c}"><p style="margin:14px 0 0;color:var(--mute);font-weight:600"><button data-lv="${i}" style="min-height:44px;color:var(--c);font-weight:700">← ${l.em} ${l.mr}</button> • धडा ${j+1}/4</p>
-  <div class="em">${s.e}</div><h2>${s.t}</h2><p class="intro">${s.i}</p>
-  <ol class="steps">${s.p.map((x,n)=>`<li style="animation-delay:${n*.08}s"><div>${x}</div></li>`).join('')}</ol>
-  <div class="tip">💡 <b>टिप:</b> ${s.tip}</div>
-  <div class="row">${j>0?`<button class="btn alt" data-ls="${i}-${j-1}">← मागचा</button>`:''}
-  <button class="btn" data-learn="${i}-${j}">${d?'✅ शिकलो — पुढे':'✅ मी शिकलो!'}</button></div></div>`);
-}
+// ---------- timers ----------
+let TM=[],tid=0;
+function startTimer(label,sec){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}TM.push({id:++tid,label,end:Date.now()+sec*1000,done:false});drawT();toast('⏱ टायमर सुरू: '+secL(sec))}
+function drawT(){$('#timers').innerHTML=TM.map(t=>{const r=Math.max(0,Math.ceil((t.end-Date.now())/1000));const mm=mr(String(Math.floor(r/60)).padStart(2,'0'))+':'+mr(String(r%60).padStart(2,'0'));
+ return `<div class="tm ${t.done?'done':''}">${t.done?'⏰ '+esc(t.label)+' — वेळ झाली!':'⏱ '+esc(t.label)+' '+mm}<button class="x" data-tx="${t.id}" aria-label="टायमर बंद">✖</button></div>`}).join('')}
+setInterval(()=>{if(!TM.length)return;TM.forEach(t=>{if(!t.done&&Date.now()>=t.end){t.done=true;beep();buzz(900);toast('⏰ वेळ झाली: '+t.label)}});drawT()},1000);
 
-function qStart(i){quiz={i,n:0,sc:0,ans:null};qShow()}
-function qShow(){
-  const l=L[quiz.i],[q,o,a]=l.q[quiz.n],an=quiz.ans;
-  show(`<div class="wrap" style="--c:${l.c}"><div class="qmeta"><span>${l.em} ${l.mr} क्विझ</span><span>प्रश्न ${quiz.n+1}/5 • ⭐ ${quiz.sc}</span></div>
-  <div class="bar"><i style="width:${(quiz.n+(an!=null?1:0))/5*100}%"></i></div>
-  <div class="qcard"><h3>${q}</h3>${o.map((x,k)=>`<button class="opt ${an!=null?(k===a?'right':k===an?'wrong':''):''}" data-op="${k}" ${an!=null?'disabled':''}><span class="k">${K[k]}</span>${x}</button>`).join('')}
-  ${an!=null?`<div class="fb">${an===a?'🎉 बरोबर! शाब्बास!':'😅 चुकलं! योग्य उत्तर: '+o[a]}</div><button class="btn full" id="qNext">${quiz.n<4?'पुढचा प्रश्न →':'निकाल पाहा 🏁'}</button>`:''}</div></div>`);
-}
-function qResult(){
-  const i=quiz.i,l=L[i],sc=quiz.sc,ok=sc>=PASS,was=passed(i);
-  S.best[i]=Math.max(S.best[i]||0,sc);save();
-  const unlocked=ok&&!was&&i<L.length-1;
-  show(`<div class="wrap result" style="--c:${l.c}"><div class="big">${ok?(sc===5?'🏆':'🎉'):'💪'}</div>
-  <h2>${ok?(sc===5?'अप्रतिम! पैकीच्या पैकी!':'छान! क्विझ पास!'):'थोडा अजून सराव करूया'}</h2>
-  <div class="score">${sc}/5</div><p style="font-size:20px;font-weight:700">${sc*20}%</p>
-  <p>${unlocked?'🔓 नवीन पातळी उघडली: '+L[i+1].em+' <b>'+L[i+1].mr+'</b>':ok&&i===L.length-1?'👑 तुम्ही सर्व पातळ्या पूर्ण केल्या — खरे स्वयंपाक शिल्पकार!':ok?'तुमची प्रगती जतन झाली.':'पास होण्यासाठी किमान '+PASS+' बरोबर उत्तरे हवीत. धडे पुन्हा वाचा आणि परत प्रयत्न करा!'}</p>
-  <div class="row"><button class="btn alt" data-qz="${i}">🔁 पुन्हा प्रयत्न</button>${unlocked?`<button class="btn" data-lv="${i+1}">पुढची पातळी →</button>`:`<button class="btn" data-home="1">🏠 मुख्य पान</button>`}</div></div>`);
-  if(ok)confetti();
-}
-function confetti(){
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  const E=['🎉','🌶️','🍅','🥕','⭐','🍋','🧅'];
-  for(let n=0;n<28;n++){const s=document.createElement('span');s.className='conf';s.textContent=E[n%E.length];s.style.left=Math.random()*100+'vw';s.style.animationDuration=(2+Math.random()*2)+'s';s.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),5000)}
-}
+// ---------- navigation ----------
+const TABS=['home','search','gloss','shop','me'];
+let cur={v:'home',a:[]},stack=[],Q=null,SV={},CK={},armed='';
+function go(v,...a){stack.push(cur);cur={v,a};render()}
+function swap(v,...a){cur={v,a};render()}
+function tab(v){stack=v==='home'?[]:[{v:'home',a:[]}];cur={v,a:[]};render()}
+function back(){if(stack.length){cur=stack.pop();render();return 'back'}if(cur.v!=='home'){tab('home');return 'back'}return 'exit'}
+window.appBack=back;
+function render(){stopSpeak();wake(cur.v==='cook');V[cur.v](...cur.a);
+ $('#backBtn').textContent=stack.length?'←':'🏠';
+ const t=TABS.includes(cur.v)?cur.v:([...stack].reverse().find(s=>TABS.includes(s.v))||{v:'home'}).v;
+ document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+ window.scrollTo(0,0);hdr()}
+function show(html,title,c){app.innerHTML=`<div class="view" style="--c:${c||'#d6331f'}">${html}</div>`;$('#ttl').textContent=title||'🍳 चला स्वयंपाक शिकूया'}
+function nextStep(){for(let i=0;i<L.length;i++){if(!open(i))continue;for(let j=0;j<L[i].ls.length;j++)if(!S.done[i+'-'+j])return['l',i,j];if(!passed(i))return['q',i]}return null}
 
+// ---------- views ----------
+const V={};
+V.home=()=>{
+ const p=total(),k=known(),C=2*Math.PI*70,nx=nextStep();
+ const now=k?L[k-1].em+' '+L[k-1].mr:'🌱 नवशिका';
+ const nxt=k<L.length?'पुढचे ध्येय: '+L[k].em+' '+L[k].mr:'👑 सर्व पातळ्या पूर्ण!';
+ const favs=Object.keys(S.fav).filter(id=>LS(id));
+ const fl=[['🌶️',6,18],['🧅',44,8],['🍅',80,70],['🥕',58,82],['🥥',12,78],['🍋',92,20]];
+ show(`<section class="hero">${fl.map((f,n)=>`<span class="fl" style="left:${f[1]}%;top:${f[2]}%;animation-delay:${n*.9}s" aria-hidden="true">${f[0]}</span>`).join('')}<div class="in"><div>
+ <p style="margin:0;font-weight:700">नमस्कार, ${esc(S.name)} ${S.em}!</p>
+ <h1>मराठीत स्वयंपाक — शून्यापासून शिखरापर्यंत</h1>
+ <p>${mr(L.length)} पातळ्या • ${mr(NL)} धडे • कुकिंग मोड, टायमर आणि क्विझ</p>
+ <div class="badge">तुमची पातळी: ${now}</div><p style="margin-top:.5rem;font-weight:600">${nxt}</p>
+ <div class="row" style="margin-top:.4rem">${nx?`<button class="btn" data-act="cont">▶️ ${nx[0]==='l'?'पुढचा धडा':'क्विझ द्या'}</button>`:`<button class="btn" data-act="cert">🏆 प्रमाणपत्र</button>`}${S.placeDone?'':`<button class="btn alt" data-act="place">🎯 पातळी चाचणी</button>`}</div></div>
+ <div class="ringbox"><svg viewBox="0 0 190 190" aria-hidden="true">
+ <circle cx="95" cy="95" r="70" fill="none" stroke="#ffffff70" stroke-width="14"/>
+ <circle cx="95" cy="95" r="70" fill="none" stroke="#d6331f" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" transform="rotate(-90 95 95)" id="ring" style="transition:stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1)"/>
+ <g fill="none" stroke="#2a1606" stroke-width="3" stroke-linecap="round"><path class="steam" d="M80 70 q-6 -8 0 -16 q6 -8 0 -16"/><path class="steam" d="M95 66 q-6 -8 0 -16 q6 -8 0 -16"/><path class="steam" d="M110 70 q-6 -8 0 -16 q6 -8 0 -16"/></g>
+ <g class="pot"><ellipse cx="95" cy="86" rx="44" ry="8" fill="#5b3214"/><path d="M51 86 q0 38 44 38 q44 0 44 -38z" fill="#2a1606"/><path d="M58 92 q6 22 37 24" stroke="#ffffff40" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="36" y="84" width="16" height="6" rx="3" fill="#2a1606"/><rect x="138" y="84" width="16" height="6" rx="3" fill="#2a1606"/><ellipse cx="95" cy="86" rx="38" ry="5" fill="#f6b400"/></g>
+ </svg><div class="pct">${mr(p)}%</div></div></div></section>
+ <div class="wrap"><div class="stats"><div class="stat"><b>${mr(cnt(S.done))}/${mr(NL)}</b><small>📘 धडे</small></div><div class="stat"><b>${mr(cnt(S.cooked))}</b><small>🍳 पदार्थ बनवले</small></div><button class="stat" data-tab="me"><b>${mr(earned().length)}/${mr(BG.length)}</b><small>🏆 बॅज</small></button></div>
+ ${favs.length?`<h2 class="sec">❤️ आवडते</h2><div class="list">${favs.map(id=>{const l=LS(id);return `<button class="ls" data-ls="${id}"><span class="e">${l.e}</span><span class="t">${l.t}</span>›</button>`}).join('')}</div>`:''}
+ <h2 class="sec">🗺️ तुमचा प्रवास</h2><div class="path">
+ ${L.map((l,i)=>{const o=open(i),pc=lvPct(i);return `<button class="lv" style="--c:${l.c};animation-delay:${i*.07}s" data-lv="${i}" ${o?'':'disabled'}>
+ <div class="em">${o?l.em:'🔒'}</div><div><small>पातळी ${mr(i+1)} • ${l.en}</small><h3>${l.mr}</h3><small>${l.sub} • ${mr(l.ls.length)} धडे</small><div class="bar"><i style="width:${pc}%"></i></div></div>
+ <div class="st">${passed(i)?'✅ पूर्ण':o?mr(pc)+'%':'🔒 आधीची क्विझ'}</div></button>`}).join('')}</div></div>`);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{const r=$('#ring');if(r)r.style.strokeDashoffset=C*(1-p/100)}));
+};
+
+V.level=i=>{const l=L[i];
+ show(`<div class="wrap"><div class="lhead"><div class="big">${l.em}</div><div><h2>${l.mr}</h2><p>पातळी ${mr(i+1)} • ${l.sub} • ${mr(lvPct(i))}% पूर्ण</p></div></div>
+ <div class="bar"><i style="width:${lvPct(i)}%"></i></div>
+ <h2 class="sec">📚 धडे</h2><div class="list">${l.ls.map((s,j)=>{const id=i+'-'+j;return `<button class="ls" style="animation-delay:${j*.04}s" data-ls="${id}"><span class="e">${s.e}</span><span class="t">${mr(j+1)}. ${s.t}<small>${isRec(s)?'🍳 रेसिपी • ⏱ '+s.tm:'📘 '+mr(s.p.length)+' मुद्दे'}${S.cooked[id]?' • 🍽️ बनवले':''}</small></span><span class="ok ${S.done[id]?'y':''}">${S.done[id]?'✓':''}</span></button>`}).join('')}</div>
+ <div class="box"><h3>🧠 पातळी क्विझ</h3><p class="muted" style="margin:0">${mr(l.q.length)} प्रश्नांच्या संग्रहातून दर वेळी वेगळे ${mr(QN)} प्रश्न • पास होण्यासाठी ${mr(PASS)}/${mr(QN)}${S.best[i]!=null?' • सर्वोत्तम: '+mr(S.best[i])+'/'+mr(QN):''}</p>
+ <button class="btn full" data-qz="${i}">${passed(i)?'🔁 पुन्हा क्विझ द्या':'🚀 क्विझ सुरू करा'}</button>
+ ${nDone(i)<l.ls.length?'<p class="muted" style="text-align:center;font-size:.9rem;margin:.6rem 0 0">💡 आधी सर्व धडे वाचल्यास क्विझ सोपी जाईल</p>':''}</div></div>`,l.em+' '+l.mr,l.c);
+};
+
+function crumb(i,j){const l=L[i],id=i+'-'+j;return `<div class="crumb"><button data-lv="${i}">← ${l.em} ${l.mr}</button><span>• धडा ${mr(j+1)}/${mr(l.ls.length)}</span></div>
+ <div class="tools"><button class="btn alt sm" data-fav="${id}">${S.fav[id]?'❤️ आवडते':'🤍 आवडते करा'}</button><button class="btn alt sm" data-act="say">🔊 ऐका</button>${isRec(l.ls[j])?`<a class="btn alt sm" href="https://www.youtube.com/results?search_query=${encodeURIComponent(l.ls[j].t+' recipe marathi')}" target="_blank" rel="noopener">▶️ व्हिडिओ</a>`:''}<button class="btn alt sm" data-act="shareL">📤</button></div>`}
+const ingQ=(g,k)=>g[1]?fmt(g[1]*k)+' '+g[2]:g[2];
+
+V.lesson=(i,j)=>{const l=L[i],s=l.ls[j],id=i+'-'+j,last=j===l.ls.length-1;
+ const nav=`<div class="row">${j>0?`<button class="btn alt" data-ls="${i}-${j-1}">← मागचा</button>`:''}<button class="btn ${isRec(s)?'alt':''}" data-learn="${id}">${S.done[id]?'✅ पूर्ण — पुढे':'✅ मी शिकलो!'}${last?' (क्विझ)':''}</button></div>`;
+ if(!isRec(s)){show(`<div class="wrap lesson">${crumb(i,j)}<div class="em">${s.e}</div><h2>${s.t}</h2><p class="intro">${s.i}</p>
+ <ol class="steps">${s.p.map((x,n)=>`<li style="animation-delay:${n*.06}s"><div>${x}</div></li>`).join('')}</ol>
+ <div class="tip">💡 <b>टिप:</b> ${s.tip}</div>${nav}</div>`,l.em+' '+s.t,l.c);return}
+ const sv=SV[id]||s.sv,k=sv/s.sv,ck=CK[id]||{};
+ show(`<div class="wrap lesson">${crumb(i,j)}<div class="em">${s.e}</div><h2>${s.t}</h2><p class="intro">${s.i}</p>
+ <div class="meta"><div>⏱ वेळ<b>${s.tm}</b></div><div>🔥 आच<b>${s.fl}</b></div><div>🍽️ वाढपी<span class="sv"><button data-sv="${id}|-1" aria-label="कमी">−</button><b>${mr(sv)}</b><button data-sv="${id}|1" aria-label="जास्त">+</button></span></div></div>
+ <div class="box"><h3>🧺 साहित्य <small class="muted" style="font-size:.85rem">(${mr(sv)} जणांसाठी • टिक करत जा)</small></h3>
+ ${s.ing.map((g,n)=>`<button class="ing ${ck[n]?'y':''}" data-ing="${id}|${n}"><span class="ck">${ck[n]?'✓':''}</span><span class="n">${g[0]}</span><span class="q">${ingQ(g,k)}</span></button>`).join('')}
+ <div class="row"><button class="btn alt sm" data-addshop="${id}">🛒 खरेदी यादीत टाका</button></div></div>
+ <div class="box"><h3>👩‍🍳 कृती</h3><ol class="steps">${s.st.map((x,n)=>`<li style="animation-delay:${n*.05}s"><div>${x[0]}${x[1]?`<span class="cue">✔️ खूण: ${x[1]}</span>`:''}${x[2]?`<button class="tbtn" data-tm="${id}|${n}">⏱ ${secL(x[2])} टायमर</button>`:''}</div></li>`).join('')}</ol></div>
+ ${s.mis&&s.mis.length?`<div class="warn"><b>⚠️ टाळा या चुका</b><ul>${s.mis.map(m=>`<li>${m}</li>`).join('')}</ul></div>`:''}
+ <div class="tip">💡 <b>टिप:</b> ${s.tip}</div>
+ <button class="btn gr full" data-cook="${id}">👨‍🍳 कुकिंग मोड सुरू करा</button>${nav}</div>`,l.em+' '+s.t,l.c);
+};
+
+V.cook=(id,n)=>{const s=LS(id),[i]=id.split('-').map(Number),N=s.st.length,x=s.st[n],k=(SV[id]||s.sv)/s.sv;
+ show(`<div class="wrap cook"><div class="qmeta"><span>${s.e} ${s.t} • ${mr(SV[id]||s.sv)} जण</span><span>पायरी ${mr(n+1)}/${mr(N)}</span></div><div class="bar"><i style="width:${(n+1)/N*100}%"></i></div>
+ <div class="big"><div class="n">${mr(n+1)}</div><p>${x[0]}</p>${x[1]?`<span class="cue">✔️ खूण: ${x[1]}</span>`:''}${x[2]?`<div><button class="tbtn" style="font-size:1.05rem;min-height:3rem" data-tm="${id}|${n}">⏱ ${secL(x[2])} टायमर लावा</button></div>`:''}</div>
+ <details class="box"><summary style="font-weight:700;min-height:2.2rem">🧺 साहित्य पाहा</summary>${s.ing.map(g=>`<div class="ing" style="cursor:default"><span class="n">${g[0]}</span><span class="q">${ingQ(g,k)}</span></div>`).join('')}</details>
+ <div class="row"><button class="btn alt sm" data-act="sayStep">🔊 ऐका</button><button class="btn alt sm" data-act="auto">${S.auto?'🔊 आपोआप वाचन: चालू':'🔈 आपोआप वाचन: बंद'}</button></div>
+ <div class="row">${n>0?`<button class="btn alt" data-step="${n-1}">← मागे</button>`:''}${n<N-1?`<button class="btn" data-step="${n+1}">पुढची पायरी →</button>`:`<button class="btn gr" data-act="cooked">🎉 मी बनवले!</button>`}</div>
+ <p class="muted" style="text-align:center;font-size:.85rem">📱 कुकिंग मोडमध्ये स्क्रीन बंद होणार नाही</p></div>`,'👨‍🍳 '+s.t,L[i].c);
+ if(S.auto)setTimeout(()=>speak('पायरी '+(n+1)+'. '+x[0]+(x[1]?'. खूण: '+x[1]:'')),350);
+};
+
+function mkQ(r,lv){const idx=shuffle(r[1].map((_,k)=>k));return{q:r[0],o:idx.map(k=>r[1][k]),a:idx.indexOf(r[2]),x:r[3],lv}}
+function startQuiz(i){Q={mode:'lv',i,qs:shuffle(L[i].q).slice(0,QN).map(r=>mkQ(r,i)),n:0,sc:0,ans:null};go('quiz')}
+function startPlace(){Q={mode:'place',qs:L.flatMap((l,i)=>shuffle(l.q).slice(0,2).map(r=>mkQ(r,i))),n:0,sc:0,ans:null,per:L.map(()=>0)};go('quiz')}
+const K='अआइईउ';
+V.quiz=()=>{const q=Q.qs[Q.n],an=Q.ans,T=Q.qs.length,c=Q.mode==='lv'?L[Q.i].c:'#d6331f';
+ show(`<div class="wrap"><div class="qmeta"><span>${Q.mode==='lv'?L[Q.i].em+' '+L[Q.i].mr+' क्विझ':'🎯 पातळी चाचणी • '+L[q.lv].em+' '+L[q.lv].mr}</span><span>${mr(Q.n+1)}/${mr(T)} • ⭐ ${mr(Q.sc)}</span></div>
+ <div class="bar"><i style="width:${(Q.n+(an!=null?1:0))/T*100}%"></i></div>
+ <div class="qcard"><h3>${q.q}</h3>${q.o.map((x,k)=>`<button class="opt ${an!=null?(k===q.a?'right':k===an?'wrong':''):''}" data-op="${k}" ${an!=null?'disabled':''}><span class="k">${K[k]}</span>${x}</button>`).join('')}
+ ${an!=null?`<div class="fb">${an===q.a?'🎉 बरोबर! शाब्बास!':'😅 चुकलं! योग्य उत्तर: '+q.o[q.a]}<small>💡 ${q.x}</small></div><button class="btn full" data-act="qnext">${Q.n<T-1?'पुढचा प्रश्न →':'निकाल पाहा 🏁'}</button>`:''}</div></div>`,Q.mode==='lv'?'🧠 क्विझ':'🎯 पातळी चाचणी',c);
+};
+V.result=()=>{
+ if(Q.mode==='place'){const pl=(()=>{let k=0;while(k<L.length&&Q.per[k]>=2)k++;return k})();const first=!S.placeDone;S.placed=Math.max(S.placed,Math.min(pl,L.length-1));S.placeDone=true;save();if(first)award(20,'🎯 चाचणी पूर्ण! +२० ⭐');
+ const kk=known();
+ show(`<div class="wrap result"><div class="big">🎯</div><h2>तुमची ओळखलेली पातळी</h2><div class="score">${kk?L[kk-1].em+' '+L[kk-1].mr:'🌱 नवशिका'}</div>
+ <div class="box" style="text-align:left">${L.map((l,i)=>`<div class="ing" style="cursor:default"><span class="n">${l.em} ${l.mr}</span><span class="q">${Q.per[i]>=2?'✅':'❌'} ${mr(Q.per[i])}/२</span></div>`).join('')}</div>
+ <p>${pl?'तुम्हाला '+L[Math.min(pl,L.length-1)].em+' <b>'+L[Math.min(pl,L.length-1)].mr+'</b> पर्यंतच्या पातळ्या उघडल्या आहेत. तरीही आधीचे धडे कधीही वाचू शकता.':'काही हरकत नाही! पहिल्या पातळीपासून सुरुवात करूया — पाया पक्का होईल. 💪'}</p>
+ <div class="row"><button class="btn" data-lv="${Math.min(pl,L.length-1)}">सुरुवात करा →</button></div></div>`,'🎯 निकाल');if(pl)confetti();return}
+ const i=Q.i,l=L[i],sc=Q.sc,ok=sc>=PASS,was=passed(i);S.best[i]=Math.max(S.best[i]||0,sc);save();
+ if(ok&&!was)award(50,'🎓 पातळी पास! +५० ⭐');else award(5);
+ const un=ok&&!was&&i<L.length-1;
+ show(`<div class="wrap result"><div class="big">${ok?(sc===QN?'🏆':'🎉'):'💪'}</div><h2>${ok?(sc===QN?'अप्रतिम! पैकीच्या पैकी!':'छान! क्विझ पास!'):'थोडा अजून सराव करूया'}</h2>
+ <div class="score">${mr(sc)}/${mr(QN)}</div><p style="font-size:1.2rem;font-weight:700">${mr(Math.round(sc/QN*100))}%</p>
+ <p>${un?'🔓 नवीन पातळी उघडली: '+L[i+1].em+' <b>'+L[i+1].mr+'</b>':ok&&i===L.length-1?'👑 तुम्ही सर्व पातळ्या पूर्ण केल्या — खरे स्वयंपाक शिल्पकार!':ok?'तुमची प्रगती जतन झाली.':'पास होण्यासाठी '+mr(PASS)+' बरोबर उत्तरे हवीत. धडे पुन्हा वाचा — पुढच्या वेळी वेगळे प्रश्न येतील!'}</p>
+ <div class="row"><button class="btn alt" data-qz="${i}">🔁 पुन्हा प्रयत्न</button>${un?`<button class="btn" data-lv="${i+1}">पुढची पातळी →</button>`:ok&&i===L.length-1?`<button class="btn" data-act="cert">🏆 प्रमाणपत्र</button>`:`<button class="btn" data-lv="${i}">धडे पाहा</button>`}</div></div>`,'🏁 निकाल',l.c);
+ if(ok)confetti();
+};
+
+function hay(l){return [l.t,l.i,(l.p||[]).join(' '),(l.ing||[]).map(g=>g[0]).join(' '),(l.st||[]).map(x=>x[0]).join(' '),l.tip].join(' ').toLowerCase()}
+function doSearch(q){q=q.trim().toLowerCase();const out=$('#res');if(!out)return;
+ if(!q){out.innerHTML='<div class="empty"><div>🔍</div>पदार्थ, साहित्य किंवा शब्द शोधा — उदा. "पोहे", "गूळ", "कुकर"</div>';return}
+ const R=[];L.forEach((l,i)=>l.ls.forEach((s,j)=>{if(hay(s).includes(q))R.push(`<button class="res" data-ls="${i}-${j}"><span class="e">${s.e}</span><span style="flex:1"><b>${s.t}</b><small class="muted" style="display:block">${l.em} ${l.mr} • ${isRec(s)?'🍳 रेसिपी':'📘 माहिती'}</small></span>›</button>`)}));
+ const G=GL.filter(g=>(g[0]+g[2]).toLowerCase().includes(q)).map(g=>`<div class="gl"><span class="e">${g[1]}</span><div><b>${g[0]}</b><div>${g[2]}</div></div></div>`);
+ out.innerHTML=(R.length||G.length)?(R.length?`<h2 class="sec">📚 धडे (${mr(R.length)})</h2>${R.join('')}`:'')+(G.length?`<h2 class="sec">📖 शब्दकोश</h2>${G.join('')}`:''):'<div class="empty"><div>🤷</div>काहीच सापडले नाही. दुसरा शब्द वापरून पाहा.</div>'}
+V.search=()=>{show(`<div class="wrap"><h2 class="sec">🔍 शोधा</h2><input type="search" id="q" placeholder="उदा. पोहे, गूळ, फोडणी…" autocomplete="off"><div id="res"></div></div>`,'🔍 शोध');doSearch('');const q=$('#q');q.addEventListener('input',()=>doSearch(q.value))};
+V.gloss=()=>{if(!S.glos){S.glos=true;award(5)}
+ show(`<div class="wrap"><h2 class="sec">📖 स्वयंपाकाचा शब्दकोश</h2><p class="muted" style="margin-top:0">रेसिपीत येणारे शब्द आणि त्यांचा अर्थ</p><input type="search" id="gq" placeholder="शब्द शोधा…"><div id="gres"></div></div>`,'📖 शब्दकोश');
+ const draw=f=>{$('#gres').innerHTML=GL.filter(g=>(g[0]+g[2]).includes(f)).map((g,n)=>`<div class="gl" style="animation-delay:${Math.min(n,12)*.03}s"><span class="e">${g[1]}</span><div><b>${g[0]}</b><div>${g[2]}</div></div></div>`).join('')||'<div class="empty"><div>🤷</div>सापडले नाही</div>'};
+ draw('');const g=$('#gq');g.addEventListener('input',()=>draw(g.value.trim()))};
+V.shop=()=>{const it=S.shop;
+ show(`<div class="wrap"><h2 class="sec">🛒 खरेदीची यादी</h2>
+ <div class="irow"><input type="text" id="si" placeholder="वस्तू जोडा… उदा. कोथिंबीर" style="flex:1"><button class="btn sm" data-act="addItem" aria-label="जोडा">➕</button></div>
+ ${it.length?it.map((x,n)=>`<button class="shop ${x.d?'y':''}" data-shopi="${n}"><span class="ok ${x.d?'y':''}">${x.d?'✓':''}</span><span class="n">${esc(x.n)}${x.r?`<small>${esc(x.r)}</small>`:''}</span><b style="white-space:nowrap">${esc(x.q||'')}</b></button>`).join('')+`
+ <div class="row"><button class="btn alt sm" data-act="clrDone">✔️ घेतलेले काढा</button><button class="btn alt sm" data-act="clrAll">${armed==='clrAll'?'⚠️ खात्री? पुन्हा दाबा':'🗑️ सर्व काढा'}</button><button class="btn sm" data-act="shareShop">📤 शेअर / कॉपी</button></div>`
+ :'<div class="empty"><div>🧺</div>यादी रिकामी आहे.<br>कोणत्याही रेसिपीत "🛒 खरेदी यादीत टाका" दाबा किंवा वर वस्तू लिहा.</div>'}</div>`,'🛒 यादी');
+ const si=$('#si');si.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addItem()}})};
+function addItem(){const v=$('#si').value.trim();if(!v)return;S.shop.push({n:v,q:'',r:'',d:false});S.shopUsed=true;save();swap('shop')}
+function addShop(id){const s=LS(id),k=(SV[id]||s.sv)/s.sv;let a=0;s.ing.forEach(g=>{if(!S.shop.some(x=>x.n===g[0]&&x.r===s.t)){S.shop.push({n:g[0],q:ingQ(g,k),r:s.t,d:false});a++}});const f=!S.shopUsed;S.shopUsed=true;save();award(f?5:0);toast(a?'🛒 '+mr(a)+' वस्तू यादीत टाकल्या':'🛒 या वस्तू आधीच यादीत आहेत')}
+
+V.me=()=>{const EM=['🧑‍🍳','👩‍🍳','👨‍🍳','👧','👦','👵','👴','🐯','🦚','🌻'];
+ const rem=S.rem;
+ show(`<div class="wrap"><div class="lhead" style="--c:#2a1606;background:#2a1606"><div class="big">${S.em}</div><div><h2>${esc(S.name)}</h2><p>⭐ ${mr(S.xp)} गुण • 🔥 ${mr(streak())} दिवस (सर्वाधिक ${mr(S.sk.max)}) • ${mr(total())}% पूर्ण</p></div></div>
+ <div class="box"><h3>✏️ माझे नाव</h3><div class="irow"><input type="text" id="nm" value="${esc(S.name)}" maxlength="24" style="flex:1"><button class="btn sm" data-act="saveName">जतन</button></div>
+ <div class="emr">${EM.map(e=>`<button data-em="${e}" class="${S.em===e?'on':''}">${e}</button>`).join('')}</div></div>
+ <div class="box"><h3>👨‍👩‍👧 कुटुंबातील सदस्य</h3><p class="muted" style="margin:0 0 .5rem">प्रत्येकाची प्रगती वेगळी</p><div class="prof">${Object.entries(DB.p).map(([key,p])=>`<button class="pf ${key===DB.cur?'on':''}" data-prof="${key}">${p.em} ${esc(p.name)}</button>`).join('')}</div>
+ <div class="irow" style="margin-top:.6rem"><input type="text" id="np" placeholder="नवीन सदस्याचे नाव" maxlength="24" style="flex:1"><button class="btn sm" data-act="addProf">➕</button></div></div>
+ <div class="box"><h3>🏆 बॅज (${mr(earned().length)}/${mr(BG.length)})</h3><div class="bgrid">${BG.map(b=>`<div class="bd ${b[4]()?'':'no'}"><div>${b[1]}</div><b>${b[2]}</b><br><span class="muted">${b[3]}</span></div>`).join('')}</div>
+ ${L.every((_,i)=>passed(i))?'<button class="btn full" data-act="cert">🎓 माझे प्रमाणपत्र</button>':'<p class="muted" style="margin:.6rem 0 0;font-size:.9rem">🎓 सर्व ५ पातळ्या पास केल्यावर प्रमाणपत्र मिळेल</p>'}</div>
+ <div class="box"><h3>🔠 अक्षरांचा आकार</h3><div class="irow"><button class="btn alt sm" data-zoom="-1">अ−</button><b style="flex:1;text-align:center">${mr(Math.round((S.zoom||1)*100))}%</b><button class="btn alt sm" data-zoom="1">अ+</button></div></div>
+ <div class="box"><h3>⏰ रोजची आठवण</h3>${A&&A.setReminder?`<p class="muted" style="margin:0 0 .5rem">${rem?'सध्या रोज '+mr(rem)+' वाजता आठवण येते.':'रोज ठरलेल्या वेळी शिकण्याची आठवण.'}</p><div class="irow"><input type="time" id="rt" value="${rem||'19:00'}" style="flex:1"><button class="btn sm" data-act="setRem">लावा</button>${rem?'<button class="btn alt sm" data-act="offRem">बंद</button>':''}</div>`:'<p class="muted" style="margin:0">ही सुविधा Android ॲपमध्ये उपलब्ध आहे.</p>'}</div>
+ <div class="box"><h3>💾 बॅकअप</h3><p class="muted" style="margin:0 0 .5rem">ॲप काढण्याआधी किंवा नवीन फोनवर नेण्यासाठी कोड कॉपी करून WhatsApp/नोट्समध्ये जपून ठेवा.</p>
+ <button class="btn alt sm" data-act="backup">📋 बॅकअप कोड कॉपी करा</button>
+ <textarea id="bk" rows="3" placeholder="इथे बॅकअप कोड पेस्ट करा" style="margin-top:.6rem"></textarea><button class="btn alt sm" data-act="restore" style="margin-top:.5rem">♻️ प्रगती परत आणा</button></div>
+ <button class="btn alt full" data-act="reset">${armed==='reset'?'⚠️ खात्री आहे? पुन्हा दाबा':'🧹 माझी प्रगती पुसून नव्याने सुरू करा'}</button>
+ <p class="muted" style="text-align:center;font-size:.82rem;margin-top:1rem">स्वयंपाक शिका • आवृत्ती २.०</p></div>`,'👤 मी');
+};
+V.cert=()=>{if(!L.every((_,i)=>passed(i))){show(`<div class="wrap"><div class="empty"><div>🎓</div>सर्व ५ पातळ्यांच्या क्विझ पास केल्यावर प्रमाणपत्र मिळेल.<br>सध्या ${mr(L.filter((_,i)=>passed(i)).length)}/५ पूर्ण.</div></div>`,'🎓 प्रमाणपत्र');return}
+ const d=new Date().toLocaleDateString('mr-IN',{day:'numeric',month:'long',year:'numeric'});
+ show(`<div class="wrap"><div class="cert"><div style="font-size:3rem">👑🍳</div><h2>प्रमाणपत्र</h2><p>हे प्रमाणित करण्यात येते की</p><div class="nm">${esc(S.name)}</div><p>यांनी <b>"चला स्वयंपाक शिकूया"</b> मधील विद्यार्थी ते सोल्युशन आर्किटेक्ट अशा सर्व ५ पातळ्या यशस्वीपणे पूर्ण केल्या.</p><p>🍽️ ${mr(cnt(S.cooked))} पदार्थ बनवले • ⭐ ${mr(S.xp)} गुण</p><p class="muted" style="color:#6b4a1f">${d}</p></div>
+ <div class="row"><button class="btn" data-act="shareCert">📤 शेअर करा</button></div></div>`,'🎓 प्रमाणपत्र');confetti()};
+
+// ---------- events ----------
+function curLessonText(){if(cur.v!=='lesson')return '';const s=L[cur.a[0]].ls[cur.a[1]];
+ return isRec(s)?s.t+'. साहित्य: '+s.ing.map(g=>g[0]).join(', ')+'. कृती: '+s.st.map((x,n)=>(n+1)+'. '+x[0]).join(' ')+' टिप: '+s.tip:s.t+'. '+s.i+' '+s.p.join(' ')+' टिप: '+s.tip}
+function lessonShare(){const s=L[cur.a[0]].ls[cur.a[1]];if(!isRec(s))return s.e+' '+s.t+'\n\n'+s.p.map(x=>'• '+x).join('\n')+'\n\n💡 '+s.tip+'\n\n— स्वयंपाक शिका ॲप';
+ const id=cur.a.join('-'),k=(SV[id]||s.sv)/s.sv;return s.e+' '+s.t+' ('+mr(SV[id]||s.sv)+' जणांसाठी)\n⏱ '+s.tm+'\n\n🧺 साहित्य:\n'+s.ing.map(g=>'• '+g[0]+' — '+ingQ(g,k)).join('\n')+'\n\n👩‍🍳 कृती:\n'+s.st.map((x,n)=>mr(n+1)+'. '+x[0]).join('\n')+'\n\n💡 '+s.tip+'\n\n— स्वयंपाक शिका ॲप'}
 document.addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(b.id!=='reset')resetArm=false;
-  if(b.id==='homeBtn'||d.home)return home();
-  if(b.id==='reset'){if(resetArm){S={done:{},best:{}};save();resetArm=false}else resetArm=true;return home()}
-  if(d.lv!=null)return level(+d.lv);
-  if(d.ls){const[i,j]=d.ls.split('-').map(Number);return lesson(i,j)}
-  if(d.learn){const[i,j]=d.learn.split('-').map(Number);S.done[i+'-'+j]=true;save();return j<3?lesson(i,j+1):level(i)}
-  if(d.qz!=null)return qStart(+d.qz);
-  if(d.op!=null&&quiz&&quiz.ans==null){quiz.ans=+d.op;if(quiz.ans===L[quiz.i].q[quiz.n][2])quiz.sc++;return qShow()}
-  if(b.id==='qNext'){if(quiz.n<4){quiz.n++;quiz.ans=null;qShow()}else qResult()}
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.act!=='clrAll'&&d.act!=='reset')armed='';
+ if(b.id==='backBtn'){stack.length?back():tab('home');return}
+ if(d.tab)return tab(d.tab);
+ if(d.tx){TM=TM.filter(t=>t.id!=d.tx);drawT();return}
+ if(d.lv!=null)return go('level',+d.lv);
+ if(d.ls){const[i,j]=d.ls.split('-').map(Number);return go('lesson',i,j)}
+ if(d.learn){const[i,j]=d.learn.split('-').map(Number);if(!S.done[d.learn]){S.done[d.learn]=1;award(10,'✅ धडा पूर्ण! +१० ⭐')}const N=L[i].ls.length;return j<N-1?swap('lesson',i,j+1):startQuiz(i)}
+ if(d.qz!=null)return startQuiz(+d.qz);
+ if(d.fav){if(S.fav[d.fav])delete S.fav[d.fav];else{S.fav[d.fav]=1;toast('❤️ आवडत्यांमध्ये जोडले')}save();return render()}
+ if(d.sv){const[id,dl]=d.sv.split('|'),s=LS(id);SV[id]=Math.min(20,Math.max(1,(SV[id]||s.sv)+(+dl)));const y=scrollY;render();scrollTo(0,y);return}
+ if(d.ing){const[id,n]=d.ing.split('|');CK[id]=CK[id]||{};CK[id][n]=!CK[id][n];b.classList.toggle('y',CK[id][n]);b.querySelector('.ck').textContent=CK[id][n]?'✓':'';return}
+ if(d.addshop)return addShop(d.addshop);
+ if(d.tm){const[id,n]=d.tm.split('|'),s=LS(id);return startTimer(s.t+' • पायरी '+mr(+n+1),s.st[n][2])}
+ if(d.cook)return go('cook',d.cook,0);
+ if(d.step!=null)return swap('cook',cur.a[0],+d.step);
+ if(d.op!=null&&Q&&Q.ans==null){const q=Q.qs[Q.n];Q.ans=+d.op;if(Q.ans===q.a){Q.sc++;if(Q.mode==='place')Q.per[q.lv]++}else buzz(120);return V.quiz()}
+ if(d.shopi!=null){const x=S.shop[+d.shopi];x.d=!x.d;save();b.classList.toggle('y',x.d);const o=b.querySelector('.ok');o.classList.toggle('y',x.d);o.textContent=x.d?'✓':'';return}
+ if(d.prof){useProf(d.prof);save();toast('👋 '+S.name);return tab('home')}
+ if(d.em){S.em=d.em;save();return render()}
+ if(d.zoom){S.zoom=Math.min(1.5,Math.max(.8,Math.round(((S.zoom||1)+(+d.zoom)*.1)*10)/10));applyZoom();save();return render()}
+ switch(d.act){
+ case 'cont':{const n=nextStep();if(!n)return go('cert');return n[0]==='l'?go('lesson',n[1],n[2]):startQuiz(n[1])}
+ case 'place':return startPlace();
+ case 'cert':return go('cert');
+ case 'qnext':if(Q.n<Q.qs.length-1){Q.n++;Q.ans=null;V.quiz();scrollTo(0,0)}else swap('result');return;
+ case 'say':return speak(curLessonText());
+ case 'sayStep':{const s=LS(cur.a[0]),x=s.st[cur.a[1]];return speak('पायरी '+(cur.a[1]+1)+'. '+x[0]+(x[1]?'. खूण: '+x[1]:''))}
+ case 'auto':S.auto=!S.auto;save();return render();
+ case 'shareL':return share(lessonShare());
+ case 'cooked':{const id=cur.a[0],s=LS(id);const f=!S.cooked[id];S.cooked[id]=1;if(!S.done[id])S.done[id]=1;award(f?25:5,f?'🎉 '+s.t+' तयार! +२५ ⭐':'🎉 छान! पुन्हा बनवले +५ ⭐');confetti();return back()}
+ case 'addItem':return addItem();
+ case 'clrDone':S.shop=S.shop.filter(x=>!x.d);save();return swap('shop');
+ case 'clrAll':if(armed==='clrAll'){S.shop=[];armed='';save()}else armed='clrAll';return swap('shop');
+ case 'shareShop':{const g={};S.shop.filter(x=>!x.d).forEach(x=>{(g[x.r||'इतर']=g[x.r||'इतर']||[]).push('☐ '+x.n+(x.q?' — '+x.q:''))});return share('🛒 खरेदीची यादी\n\n'+Object.entries(g).map(([r,a])=>'*'+r+'*\n'+a.join('\n')).join('\n\n'))}
+ case 'saveName':{const v=$('#nm').value.trim();if(v){S.name=v;save();toast('✅ नाव जतन झाले');render()}return}
+ case 'addProf':{const v=$('#np').value.trim();if(!v)return toast('नाव लिहा');const key='p'+Date.now();DB.p[key]=blank(v,'🧑‍🍳');useProf(key);save();toast('👋 स्वागत, '+v+'!');return tab('home')}
+ case 'setRem':{const v=$('#rt').value;if(!v)return;const[h,m]=v.split(':').map(Number);A.setReminder(h,m);S.rem=v;save();toast('⏰ रोज '+mr(v)+' वाजता आठवण');return render()}
+ case 'offRem':A.cancelReminder();S.rem='';save();toast('⏰ आठवण बंद');return render();
+ case 'backup':return copyT('SWAYAMPAK:'+btoa(unescape(encodeURIComponent(JSON.stringify(S)))));
+ case 'restore':{try{const t=$('#bk').value.trim().replace(/^SWAYAMPAK:/,'');const o=JSON.parse(decodeURIComponent(escape(atob(t))));if(!o||typeof o.done!=='object')throw 0;DB.p[DB.cur]=o;useProf(DB.cur);save();toast('♻️ प्रगती परत आली!');tab('home')}catch(x){toast('❌ कोड चुकीचा आहे — पूर्ण कोड पेस्ट करा')}return}
+ case 'reset':if(armed==='reset'){const n=S.name,em=S.em;DB.p[DB.cur]=blank(n,em);useProf(DB.cur);armed='';save();toast('🧹 नव्याने सुरुवात!');return tab('home')}armed='reset';return render();
+ case 'shareCert':return share('🎓 मी "चला स्वयंपाक शिकूया" ॲपमधील सर्व ५ पातळ्या पूर्ण केल्या! 👑🍳\n'+S.name+' • '+cnt(S.cooked)+' पदार्थ बनवले • '+S.xp+' गुण');
+ }
 });
-home();
+hdr();render();
 }
-</script>
-</body>
-</html>
+</script></body></html>

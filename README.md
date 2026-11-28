@@ -1,10 +1,11 @@
-# चला स्वयंपाक शिकूया — Android app
+# 🍳 चला स्वयंपाक शिकूया — Marathi cooking app
 
-## Option A: Get the APK from GitHub (no install needed)
-1. Create a new repo on github.com and upload all files from this folder (including the hidden `.github` folder).
-2. Open the **Actions** tab → "Build APK" runs automatically (about 3–5 min).
-3. Open **Releases** (right side of the repo page) → download `ChalaSwayampak.apk` directly on your phone.
-4. Copy it to your phone, open it, allow "Install unknown apps".
+5 levels (विद्यार्थी → सोल्युशन आर्किटेक्ट), 40 lessons incl. 22 full recipes, cook mode, timers, servings scaler,
+shopping list, search, glossary, Marathi voice, placement test, quizzes with explanations, XP/streaks/badges/certificate,
+family profiles, backup code, text size and daily reminders.
 
-## Option B: Android Studio
-Open this folder in Android Studio → Build → Build APK(s).
+## Get the APK
+Every push to `main` builds a new APK → open **Releases** on the repo page and download `ChalaSwayampak.apk`.
+
+## Edit content
+All lessons, recipes, quiz questions and glossary are in `app/src/main/assets/index.html` (the `const L=[...]` and `const GL=[...]` blocks).
