@@ -4,6 +4,8 @@
 shopping list, search, glossary, Marathi voice, placement test, quizzes with explanations, XP/streaks/badges/certificate,
 family profiles, backup code, text size and daily reminders.
 
+🎨 Studio tab: interactive mind maps, sketch notes for every lesson, flashcards (quiz, glossary and tips decks) and educational comics (आजी आणि मनू).
+
 ## Get the APK
 Every push to `main` builds a new APK → open **Releases** on the repo page and download `ChalaSwayampak.apk`.
 

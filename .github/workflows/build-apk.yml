@@ -22,6 +22,8 @@ jobs:
           curl -fsSL -o $F/Mukta-SemiBold.ttf $B/mukta/Mukta-SemiBold.ttf || true
           curl -fsSL -o $F/Mukta-Bold.ttf $B/mukta/Mukta-Bold.ttf || true
           curl -fsSL -o $F/Baloo2.ttf "$B/baloo2/Baloo2%5Bwght%5D.ttf" || true
+          curl -fsSL -o $F/Kalam-Regular.ttf $B/kalam/Kalam-Regular.ttf || true
+          curl -fsSL -o $F/Kalam-Bold.ttf $B/kalam/Kalam-Bold.ttf || true
           ls -la $F
       - run: gradle assembleDebug --no-daemon
       - run: cp app/build/outputs/apk/debug/app-debug.apk ChalaSwayampak.apk
